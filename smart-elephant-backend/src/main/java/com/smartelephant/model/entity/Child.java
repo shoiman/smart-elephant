@@ -1,6 +1,7 @@
 package com.smartelephant.model.entity;
 
 import com.smartelephant.model.enums.AnswerLevel;
+import com.smartelephant.model.enums.Avatar;
 import lombok.*;
 import jakarta.persistence.*;
 
@@ -37,9 +38,9 @@ public class Child {
     @Column(length = 100)
     private String name;
 
-    /** Avatar code; null for a guest. */
+    /** Unique within the family (ux_children_parent_avatar); null for a guest. */
     @Column(length = 50)
-    private String avatar;
+    private Avatar avatar;
 
     @Column(name = "birth_year")
     private Short birthYear;

@@ -34,6 +34,23 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Expected errors with a code: 400 INVALID_AVATAR, 409 AVATAR_TAKEN, ...
+     */
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<ErrorResponse> handleApi(ApiException ex) {
+        HttpStatus status = ex.getCode().getStatus();
+        log.warn("{}: {}", ex.getCode(), ex.getMessage());
+        ErrorResponse error = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(status.value())
+                .error(status.getReasonPhrase())
+                .code(ex.getCode().name())
+                .message(ex.getMessage())
+                .build();
+        return ResponseEntity.status(status).body(error);
+    }
+
+    /**
      * 400 - request body failed @Valid validation (e.g. age out of range)
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
