@@ -45,7 +45,7 @@ logging:
     com.smartelephant: DEBUG
     org.springframework.web: DEBUG
     org.hibernate.SQL: DEBUG
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    # No BasicBinder TRACE: it would log SQL parameter values (emails, children's names)
 
 server:
   port: 8080

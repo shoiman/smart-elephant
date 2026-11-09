@@ -4,7 +4,7 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * Response payload representing a registered child profile
+ * Response payload representing a child profile
  */
 @Getter
 @Setter
@@ -14,7 +14,12 @@ import java.time.LocalDateTime;
 public class ChildResponse {
     private Long id;
     private String name;
-    private Integer age;
+    private String avatar;
+    private Short birthYear;
+    private Short birthMonth;
     private String language;
+    /** "toddler", "middle" or "older" */
+    private String answerLevel;
+    private boolean guest;
     private LocalDateTime createdAt;
 }

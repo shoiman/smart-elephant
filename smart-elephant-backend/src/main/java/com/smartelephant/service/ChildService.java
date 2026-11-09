@@ -1,19 +1,17 @@
 package com.smartelephant.service;
 
 import com.smartelephant.exception.ResourceNotFoundException;
-import com.smartelephant.model.dto.ChildRegistrationRequest;
 import com.smartelephant.model.dto.ChildResponse;
 import com.smartelephant.model.entity.Child;
 import com.smartelephant.repository.ChildRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
- * Service for child registration and profile management
+ * Service for child profiles.
+ * Creating, editing and listing profiles of the logged-in parent comes with the auth step.
+ * Logs contain only ids, never names (privacy).
  */
 @Service
 @RequiredArgsConstructor
@@ -21,26 +19,6 @@ import java.util.List;
 public class ChildService {
 
     private final ChildRepository childRepository;
-
-    /**
-     * Register a new child profile
-     */
-    @Transactional
-    public ChildResponse registerChild(ChildRegistrationRequest request) {
-        log.info("Registering new child: name={}, age={}, language={}",
-                request.getName(), request.getAge(), request.getLanguage());
-
-        Child child = Child.builder()
-                .name(request.getName().trim())
-                .age(request.getAge())
-                .language(request.getLanguage().toLowerCase())
-                .build();
-
-        Child saved = childRepository.save(child);
-        log.info("Child registered with id: {}", saved.getId());
-
-        return toResponse(saved);
-    }
 
     /**
      * Get a child by ID
@@ -51,21 +29,16 @@ public class ChildService {
         return toResponse(child);
     }
 
-    /**
-     * Get all registered children
-     */
-    public List<ChildResponse> getAllChildren() {
-        return childRepository.findAll().stream()
-                .map(this::toResponse)
-                .toList();
-    }
-
-    private ChildResponse toResponse(Child child) {
+    static ChildResponse toResponse(Child child) {
         return ChildResponse.builder()
                 .id(child.getId())
                 .name(child.getName())
-                .age(child.getAge())
+                .avatar(child.getAvatar())
+                .birthYear(child.getBirthYear())
+                .birthMonth(child.getBirthMonth())
                 .language(child.getLanguage())
+                .answerLevel(child.getAnswerLevel().getCode())
+                .guest(child.isGuest())
                 .createdAt(child.getCreatedAt())
                 .build();
     }
