@@ -10,7 +10,22 @@ public enum ErrorCode {
     /** Avatar id is not one of the 12 known avatars */
     INVALID_AVATAR(HttpStatus.BAD_REQUEST),
     /** Another child of the same family already has this avatar */
-    AVATAR_TAKEN(HttpStatus.CONFLICT);
+    AVATAR_TAKEN(HttpStatus.CONFLICT),
+
+    /** Registration: not an email address */
+    INVALID_EMAIL(HttpStatus.BAD_REQUEST),
+    /** Registration: fewer than 8 characters */
+    PASSWORD_TOO_SHORT(HttpStatus.BAD_REQUEST),
+    /** Registration: more than 72 bytes (BCrypt ignores the rest) */
+    PASSWORD_TOO_LONG(HttpStatus.BAD_REQUEST),
+    /** Registration: the "I am the parent or guardian and agree with the policy" box is not checked */
+    CONSENT_REQUIRED(HttpStatus.BAD_REQUEST),
+    /** Registration: an account with this email exists */
+    EMAIL_TAKEN(HttpStatus.CONFLICT),
+    /** Login: wrong email or password - one code for both, so nobody can probe which emails exist */
+    INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED),
+    /** The session points to an account that no longer exists */
+    NOT_LOGGED_IN(HttpStatus.UNAUTHORIZED);
 
     private final HttpStatus status;
 
