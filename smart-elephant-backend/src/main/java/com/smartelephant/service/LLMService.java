@@ -153,8 +153,6 @@ public class LLMService {
         }
 
         String lowerAnswer = answer.toLowerCase();
-        String animalName = animal.getName().toLowerCase();
-        String habitat = animal.getHabitat().toLowerCase();
 
         // Very basic check - can be improved
         return !lowerAnswer.equals("i don't know") && !lowerAnswer.equals("no idea");
