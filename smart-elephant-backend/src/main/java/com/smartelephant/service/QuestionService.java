@@ -10,6 +10,7 @@ import com.smartelephant.model.dto.QuestionResponse;
 import com.smartelephant.model.entity.Animal;
 import com.smartelephant.model.entity.Child;
 import com.smartelephant.model.entity.GameSession;
+import com.smartelephant.model.enums.AnswerLevel;
 import com.smartelephant.model.enums.QuestionDifficulty;
 import com.smartelephant.repository.AnimalRepository;
 import com.smartelephant.repository.GameSessionRepository;
@@ -52,7 +53,7 @@ public class QuestionService {
      * 3. Last 20 games for difficulty adaptation
      *
      * @param requestedLanguage language code from the client ("he", "ru", "uk"), may be null
-     * @param answerLevel       level picked by the parent: "toddler", "middle" or "older", may be null.
+     * @param answerLevel       "toddler", "middle" or "older"; null (or unknown) = the level saved in the child's profile.
      *                          The "what is special about it" question is asked only on "older".
      * @param animalName        animal of the current game (English name or id); null starts a new animal
      * @param askedTopics       topics already asked about that animal, comma-separated ("NAME,COLOR"), may be null.
@@ -73,7 +74,8 @@ public class QuestionService {
 
         log.debug("Determined difficulty for child {}: {}", child.getId(), difficulty);
 
-        boolean allowUnique = "older".equalsIgnoreCase(answerLevel);
+        AnswerLevel level = AnswerLevel.fromCode(answerLevel).orElse(child.getAnswerLevel());
+        boolean allowUnique = level == AnswerLevel.OLDER;
         Optional<Animal> current = findCurrentAnimal(animalName);
         Set<Topic> asked = current.isPresent() ? parseTopics(askedTopics) : EnumSet.noneOf(Topic.class);
         Animal animal = current.orElseGet(this::selectRandomAnimal);

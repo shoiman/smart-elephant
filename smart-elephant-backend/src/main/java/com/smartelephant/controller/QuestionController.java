@@ -4,17 +4,17 @@ import com.smartelephant.model.dto.AnswerCheckRequest;
 import com.smartelephant.model.dto.AnswerCheckResponse;
 import com.smartelephant.model.dto.QuestionResponse;
 import com.smartelephant.model.entity.Child;
-import com.smartelephant.repository.ChildRepository;
+import com.smartelephant.security.ChildAccess;
 import com.smartelephant.service.GameService;
 import com.smartelephant.service.QuestionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * REST API Controller for question management
+ * REST API Controller for question management.
+ * Errors are turned into JSON by GlobalExceptionHandler (404 for someone else's child).
  */
 @RestController
 @RequestMapping("/questions")
@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.*;
 public class QuestionController {
 
     private final QuestionService questionService;
-    private final ChildRepository childRepository;
+    private final ChildAccess childAccess;
     private final GameService gameService;
 
     /**
@@ -44,33 +44,18 @@ public class QuestionController {
         log.info("GET /questions/next?childId={}&language={}&level={}&animal={}&asked={}",
                 childId, language, level, animal, asked);
 
-        try {
-            // Get child
-            Child child = childRepository.findById(childId)
-                    .orElseThrow(() -> new RuntimeException("Child not found: " + childId));
-
-            // Generate next question
-            QuestionResponse response = questionService.generateNextQuestion(child, language, level, animal, asked);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            log.error("Error generating next question", e);
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
+        Child child = childAccess.requireChild(childId);
+        return ResponseEntity.ok(questionService.generateNextQuestion(child, language, level, animal, asked));
     }
 
     /**
-     * Check an answer without recording it (toddler's "now say the word" step)
+     * Check an answer without recording it (toddler's "now say the word" step).
+     * Not tied to a child, so no owner check.
      * POST /api/questions/check
      */
     @PostMapping("/check")
     public ResponseEntity<AnswerCheckResponse> checkAnswer(@RequestBody AnswerCheckRequest request) {
         log.info("POST /questions/check - animalId: {}, topic: {}", request.getAnimalId(), request.getTopic());
-
-        try {
-            return ResponseEntity.ok(gameService.checkAnswer(request));
-        } catch (Exception e) {
-            log.error("Error checking answer", e);
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
+        return ResponseEntity.ok(gameService.checkAnswer(request));
     }
 }

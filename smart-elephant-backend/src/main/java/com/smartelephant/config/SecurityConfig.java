@@ -4,6 +4,7 @@ import com.smartelephant.security.CsrfCookieFilter;
 import com.smartelephant.security.SpaCsrfTokenRequestHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -58,8 +59,13 @@ public class SecurityConfig {
                 .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
                 .securityContext(context -> context.securityContextRepository(contextRepository))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/me").authenticated()
-                        // Game endpoints stay open until the owner checks (auth step 4)
+                        .requestMatchers("/auth/me", "/auth/account").authenticated()
+                        // Managing child profiles: only a logged-in parent
+                        .requestMatchers(HttpMethod.GET, "/children").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/children").authenticated()
+                        .requestMatchers(HttpMethod.PUT, "/children/*").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/children/*").authenticated()
+                        // Game endpoints are open to guests too; ChildAccess checks whose child it is
                         .anyRequest().permitAll())
                 // Not logged in -> plain 401 (no redirect to a login page: this is a JSON API)
                 .exceptionHandling(errors -> errors
