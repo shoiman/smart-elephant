@@ -7,6 +7,7 @@ import com.smartelephant.model.dto.RegisterRequest;
 import com.smartelephant.model.entity.Parent;
 import com.smartelephant.repository.ChildRepository;
 import com.smartelephant.repository.ParentRepository;
+import com.smartelephant.security.LoginAttemptLimiter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -41,6 +42,7 @@ public class AuthService {
     private final ChildRepository childRepository;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
+    private final LoginAttemptLimiter loginAttemptLimiter;
     private final String privacyPolicyVersion;
     /** Checked when the email is unknown, so a wrong email takes as long as a wrong password */
     private final String dummyHash;
@@ -49,11 +51,13 @@ public class AuthService {
                        ChildRepository childRepository,
                        PasswordEncoder passwordEncoder,
                        Clock clock,
+                       LoginAttemptLimiter loginAttemptLimiter,
                        @Value("${app.privacy-policy-version}") String privacyPolicyVersion) {
         this.parentRepository = parentRepository;
         this.childRepository = childRepository;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
+        this.loginAttemptLimiter = loginAttemptLimiter;
         this.privacyPolicyVersion = privacyPolicyVersion;
         this.dummyHash = passwordEncoder.encode("timing-equalizer-not-a-real-password");
     }
@@ -93,17 +97,38 @@ public class AuthService {
 
     /**
      * Checks email and password. Wrong email and wrong password give the same error.
+     * After 5 failures for one email, that email is blocked for 15 minutes (429 TOO_MANY_ATTEMPTS).
      */
     public Parent authenticate(String rawEmail, String password) {
-        Optional<Parent> parent = parentRepository.findByEmail(normalizeEmail(rawEmail));
+        String email = normalizeEmail(rawEmail);
+        loginAttemptLimiter.checkAllowed(email);
+        Optional<Parent> parent = parentRepository.findByEmail(email);
         String hash = parent.map(Parent::getPasswordHash).orElse(dummyHash);
         boolean matches = password != null && passwordEncoder.matches(password, hash);
         if (parent.isEmpty() || !matches) {
+            loginAttemptLimiter.recordFailure(email);
             log.info("Login failed");
             throw new ApiException(ErrorCode.INVALID_CREDENTIALS, "Wrong email or password");
         }
+        loginAttemptLimiter.reset(email);
         log.info("Parent logged in: id={}", parent.get().getId());
         return parent.get();
+    }
+
+    /**
+     * Deletes the account for good, after checking the password: the parent row goes,
+     * and the database cascade removes the children with their games, answers, progress and stickers.
+     * Ending the sessions is up to the caller (AuthController).
+     */
+    @Transactional
+    public void deleteAccount(long parentId, String password) {
+        Parent parent = parentRepository.findById(parentId)
+                .orElseThrow(() -> new ApiException(ErrorCode.NOT_LOGGED_IN, "Account not found: " + parentId));
+        if (password == null || !passwordEncoder.matches(password, parent.getPasswordHash())) {
+            throw new ApiException(ErrorCode.WRONG_PASSWORD, "Password does not match");
+        }
+        parentRepository.delete(parent);
+        log.info("Parent account deleted: id={}", parentId);
     }
 
     /**

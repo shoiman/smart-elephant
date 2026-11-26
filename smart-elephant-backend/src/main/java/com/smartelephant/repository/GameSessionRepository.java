@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface GameSessionRepository extends JpaRepository<GameSession, Long> {
@@ -32,6 +33,10 @@ public interface GameSessionRepository extends JpaRepository<GameSession, Long> 
 
     /** Games finished since this moment ("today's stars") */
     long countByChildIdAndCompletedAtGreaterThanEqual(Long childId, java.time.LocalDateTime from);
+
+    /** Whose game is it: for the owner check (ChildAccess), without loading the game and the child */
+    @Query("SELECT gs.child.id FROM GameSession gs WHERE gs.id = :id")
+    Optional<Long> findChildIdById(@Param("id") Long id);
 
     /**
      * Get total games count for a child

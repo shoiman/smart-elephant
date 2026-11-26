@@ -25,7 +25,26 @@ public enum ErrorCode {
     /** Login: wrong email or password - one code for both, so nobody can probe which emails exist */
     INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED),
     /** The session points to an account that no longer exists */
-    NOT_LOGGED_IN(HttpStatus.UNAUTHORIZED);
+    NOT_LOGGED_IN(HttpStatus.UNAUTHORIZED),
+    /** Login: too many wrong passwords for this email, wait 15 minutes */
+    TOO_MANY_ATTEMPTS(HttpStatus.TOO_MANY_REQUESTS),
+
+    /** Child profile: "Name or nickname" is empty */
+    NAME_REQUIRED(HttpStatus.BAD_REQUEST),
+    /** Child profile: name longer than 30 characters */
+    NAME_TOO_LONG(HttpStatus.BAD_REQUEST),
+    /** Child profile: month without a year, a year in the future or before 2000, month outside 1-12 */
+    INVALID_BIRTH_DATE(HttpStatus.BAD_REQUEST),
+    /** Child profile: the family already has the maximum number of children */
+    TOO_MANY_CHILDREN(HttpStatus.CONFLICT),
+
+    /** Child settings: language is not one of he / ru / uk / en */
+    INVALID_LANGUAGE(HttpStatus.BAD_REQUEST),
+    /** Child settings: level is not toddler / middle / older */
+    INVALID_ANSWER_LEVEL(HttpStatus.BAD_REQUEST),
+
+    /** Account deletion: the password does not match */
+    WRONG_PASSWORD(HttpStatus.BAD_REQUEST);
 
     private final HttpStatus status;
 

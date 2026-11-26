@@ -6,6 +6,7 @@ import com.smartelephant.model.dto.RegisterRequest;
 import com.smartelephant.model.entity.Parent;
 import com.smartelephant.repository.ChildRepository;
 import com.smartelephant.repository.ParentRepository;
+import com.smartelephant.security.LoginAttemptLimiter;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -32,7 +33,8 @@ class AuthServiceTest {
     private final PasswordEncoder encoder = new BCryptPasswordEncoder(4);
     private final ParentRepository parentRepository = mock(ParentRepository.class);
     private final ChildRepository childRepository = mock(ChildRepository.class);
-    private final AuthService service = new AuthService(parentRepository, childRepository, encoder, clock, "2026-11");
+    private final AuthService service = new AuthService(
+            parentRepository, childRepository, encoder, clock, new LoginAttemptLimiter(clock), "2026-11");
 
     @Test
     void registerStoresALowerCasedEmailAHashAndTheConsent() {
@@ -99,6 +101,30 @@ class AuthServiceTest {
         assertCode(() -> service.authenticate("nata@mail.com", "wrong-password"), ErrorCode.INVALID_CREDENTIALS);
         assertCode(() -> service.authenticate("nobody@mail.com", PASSWORD), ErrorCode.INVALID_CREDENTIALS);
         assertCode(() -> service.authenticate("nata@mail.com", null), ErrorCode.INVALID_CREDENTIALS);
+    }
+
+    @Test
+    void fiveWrongPasswordsBlockEvenTheRightOne() {
+        when(parentRepository.findByEmail("nata@mail.com")).thenReturn(Optional.of(parent()));
+        for (int i = 0; i < 5; i++) {
+            assertCode(() -> service.authenticate("nata@mail.com", "wrong-password"), ErrorCode.INVALID_CREDENTIALS);
+        }
+
+        // Another spelling of the same email is the same account and is blocked too
+        assertCode(() -> service.authenticate("NATA@mail.com", PASSWORD), ErrorCode.TOO_MANY_ATTEMPTS);
+    }
+
+    @Test
+    void accountIsDeletedOnlyWithTheRightPassword() {
+        Parent parent = parent();
+        when(parentRepository.findById(7L)).thenReturn(Optional.of(parent));
+
+        assertCode(() -> service.deleteAccount(7L, "wrong-password"), ErrorCode.WRONG_PASSWORD);
+        assertCode(() -> service.deleteAccount(7L, null), ErrorCode.WRONG_PASSWORD);
+        verify(parentRepository, never()).delete(any());
+
+        service.deleteAccount(7L, PASSWORD);
+        verify(parentRepository).delete(parent);
     }
 
     private Parent parent() {
