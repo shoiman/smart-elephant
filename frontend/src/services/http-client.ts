@@ -5,23 +5,59 @@
 
 import { API_CONFIG, DEFAULT_HEADERS } from './api-config';
 
-// Local error response interface
+// Local error response interface: {status, error, code, message} from the backend
 interface ApiErrorResponse {
   error?: string;
   message?: string;
   status?: number;
+  code?: string;
 }
+
+/** Methods that change data: they need the CSRF header and are never repeated automatically */
+const MUTATING_METHODS: ReadonlySet<string> = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+const CSRF_COOKIE = 'XSRF-TOKEN';
+const CSRF_HEADER = 'X-XSRF-TOKEN';
+
+/** Answers that depend on who is logged in: never cached, so a new login never sees the old data */
+const UNCACHED_PREFIXES = ['/auth', '/children', '/progress'];
 
 export class HttpClientError extends Error {
   status: number;
   response: unknown;
+  /** Stable error code from the backend body (e.g. "EMAIL_TAKEN"); the UI shows its text by this code */
+  code: string | undefined;
 
   constructor(status: number, response: unknown, message: string) {
     super(message);
     this.status = status;
     this.response = response;
+    this.code = HttpClientError.readCode(response);
     this.name = 'HttpClientError';
   }
+
+  private static readCode(response: unknown): string | undefined {
+    if (typeof response !== 'object' || response === null || !('code' in response)) return undefined;
+    return typeof response.code === 'string' ? response.code : undefined;
+  }
+}
+
+/** No connection to the server or the request timed out (the user can simply try again) */
+export class NetworkError extends Error {
+  constructor(message: string, options?: { cause?: unknown }) {
+    super(message, options);
+    this.name = 'NetworkError';
+  }
+}
+
+/** Value of the CSRF cookie, or null when the server has not set it yet */
+function readCsrfCookie(): string | null {
+  if (typeof document === 'undefined') return null;
+  for (const part of document.cookie.split(';')) {
+    const [name, ...value] = part.trim().split('=');
+    if (name === CSRF_COOKIE) return decodeURIComponent(value.join('='));
+  }
+  return null;
 }
 
 export interface RequestOptions {
@@ -74,6 +110,8 @@ class SimpleCache {
 export class HttpClient {
   private cache: SimpleCache;
   private baseUrl: string;
+  /** One shared "get the CSRF cookie" request, so parallel first POSTs do not each send their own */
+  private csrfBootstrap: Promise<void> | null = null;
 
   constructor(baseUrl?: string) {
     this.baseUrl = baseUrl || API_CONFIG.BASE_URL;
@@ -99,14 +137,18 @@ export class HttpClient {
     const url = this.buildUrl(endpoint);
     const cacheKey = `${method}:${url}`;
 
+    const cacheable = method === 'GET' && cache && !this.isUncached(endpoint);
+
     // Check cache for GET requests
-    if (method === 'GET' && cache && this.cache.has(cacheKey)) {
+    if (cacheable && this.cache.has(cacheKey)) {
       return this.cache.get<T>(cacheKey) as T;
     }
 
     // Retry logic with exponential backoff. "retries" is the number of attempts;
-    // at least one request is always sent (retries: 0 used to send nothing at all)
-    const attempts = Math.max(1, retries);
+    // at least one request is always sent (retries: 0 used to send nothing at all).
+    // A request that changes data is sent once: repeating a POST after a lost answer
+    // could store the same answer twice.
+    const attempts = MUTATING_METHODS.has(method) ? 1 : Math.max(1, retries);
     let lastError: Error | null = null;
     for (let attempt = 1; attempt <= attempts; attempt++) {
       try {
@@ -118,7 +160,7 @@ export class HttpClient {
         });
 
         // Cache successful GET responses
-        if (method === 'GET' && cache) {
+        if (cacheable) {
           const ttl = this.getCacheTtl(endpoint);
           this.cache.set(cacheKey, data, ttl);
         }
@@ -176,6 +218,17 @@ export class HttpClient {
   }
 
   /**
+   * PATCH request
+   */
+  async patch<T>(
+    endpoint: string,
+    body?: unknown,
+    options: Omit<RequestOptions, 'method' | 'body'> = {}
+  ): Promise<T> {
+    return this.request<T>(endpoint, { ...options, method: 'PATCH', body });
+  }
+
+  /**
    * DELETE request
    */
   async delete<T>(
@@ -207,17 +260,22 @@ export class HttpClient {
       timeout: number;
     }
   ): Promise<T> {
+    const csrfHeaders = MUTATING_METHODS.has(options.method) ? await this.csrfHeaders() : {};
+
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), options.timeout);
 
     try {
       const response = await fetch(url, {
         method: options.method,
+        // The session lives in an httpOnly cookie: send it with every request
+        credentials: 'include',
         headers: {
           ...DEFAULT_HEADERS,
+          ...csrfHeaders,
           ...options.headers,
         },
-        body: options.body ? JSON.stringify(options.body) : undefined,
+        body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
         signal: controller.signal,
       });
 
@@ -238,7 +296,10 @@ export class HttpClient {
         );
       }
 
-      return await response.json();
+      // 204 and other empty answers (logout, delete) have no JSON to parse
+      if (response.status === 204) return undefined as T;
+      const text = await response.text();
+      return (text.length > 0 ? JSON.parse(text) : undefined) as T;
     } catch (error) {
       clearTimeout(timeoutId);
 
@@ -246,16 +307,51 @@ export class HttpClient {
         throw error;
       }
 
-      if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
-        throw new Error('Network error: Failed to connect to server', { cause: error });
+      // fetch() rejects with a TypeError when the network is down; browsers word it differently
+      // ("Failed to fetch", "Load failed", "NetworkError when attempting..."), so the type is checked
+      if (error instanceof TypeError) {
+        throw new NetworkError('Network error: Failed to connect to server', { cause: error });
       }
 
       if (error instanceof DOMException && error.name === 'AbortError') {
-        throw new Error(`Request timeout after ${options.timeout}ms`, { cause: error });
+        throw new NetworkError(`Request timeout after ${options.timeout}ms`, { cause: error });
       }
 
       throw error;
     }
+  }
+
+  /**
+   * CSRF header for a request that changes data. The backend sets the XSRF-TOKEN cookie on any answer,
+   * so if it is missing we first ask GET /auth/me (401 is fine, the cookie comes anyway).
+   */
+  private async csrfHeaders(): Promise<Record<string, string>> {
+    let token = readCsrfCookie();
+    if (!token) {
+      await this.ensureCsrfCookie();
+      token = readCsrfCookie();
+    }
+    return token ? { [CSRF_HEADER]: token } : {};
+  }
+
+  private ensureCsrfCookie(): Promise<void> {
+    if (!this.csrfBootstrap) {
+      this.csrfBootstrap = this.fetch<unknown>(this.buildUrl('/auth/me'), {
+        method: 'GET',
+        headers: {},
+        timeout: 10000,
+      })
+        // Any outcome is fine here; if the cookie did not come, the real request gets its own error
+        .then(() => undefined, () => undefined)
+        .finally(() => {
+          this.csrfBootstrap = null;
+        });
+    }
+    return this.csrfBootstrap;
+  }
+
+  private isUncached(endpoint: string): boolean {
+    return UNCACHED_PREFIXES.some((prefix) => endpoint.startsWith(prefix));
   }
 
   /**

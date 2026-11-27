@@ -109,6 +109,25 @@ export interface TranslationMessages {
   readonly "progress.recent.minutes": string;
   readonly "progress.recent.stars": string;
   readonly "progress.empty": string;
+  readonly "errors.INVALID_EMAIL": string;
+  readonly "errors.PASSWORD_TOO_SHORT": string;
+  readonly "errors.PASSWORD_TOO_LONG": string;
+  readonly "errors.CONSENT_REQUIRED": string;
+  readonly "errors.EMAIL_TAKEN": string;
+  readonly "errors.INVALID_CREDENTIALS": string;
+  readonly "errors.NOT_LOGGED_IN": string;
+  readonly "errors.TOO_MANY_ATTEMPTS": string;
+  readonly "errors.WRONG_PASSWORD": string;
+  readonly "errors.NAME_REQUIRED": string;
+  readonly "errors.NAME_TOO_LONG": string;
+  readonly "errors.INVALID_AVATAR": string;
+  readonly "errors.AVATAR_TAKEN": string;
+  readonly "errors.INVALID_BIRTH_DATE": string;
+  readonly "errors.TOO_MANY_CHILDREN": string;
+  readonly "errors.INVALID_LANGUAGE": string;
+  readonly "errors.INVALID_ANSWER_LEVEL": string;
+  readonly "errors.NETWORK": string;
+  readonly "errors.UNKNOWN": string;
 }
 
 export type TranslationKey = keyof TranslationMessages;
@@ -223,6 +242,25 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "progress.recent.minutes": "{n} דק׳",
     "progress.recent.stars": "כוכבים: {n}",
     "progress.empty": "עדיין אין משחקים בתקופה הזאת",
+    "errors.INVALID_EMAIL": "נראה שכתובת האימייל לא תקינה. אפשר לבדוק אותה?",
+    "errors.PASSWORD_TOO_SHORT": "הסיסמה קצרה מדי: צריך לפחות 8 תווים.",
+    "errors.PASSWORD_TOO_LONG": "הסיסמה ארוכה מדי. אפשר לבחור סיסמה קצרה יותר.",
+    "errors.CONSENT_REQUIRED": "כדי להירשם יש לאשר שאתם ההורים או האפוטרופוסים ומסכימים למדיניות הפרטיות.",
+    "errors.EMAIL_TAKEN": "האימייל הזה כבר רשום. אפשר להתחבר.",
+    "errors.INVALID_CREDENTIALS": "ההתחברות לא הצליחה. כדאי לבדוק את האימייל והסיסמה.",
+    "errors.NOT_LOGGED_IN": "צריך להתחבר מחדש.",
+    "errors.TOO_MANY_ATTEMPTS": "יותר מדי ניסיונות התחברות. אפשר לנסות שוב בעוד 15 דקות.",
+    "errors.WRONG_PASSWORD": "הסיסמה לא מתאימה. כדאי לבדוק ולנסות שוב.",
+    "errors.NAME_REQUIRED": "יש לכתוב שם או כינוי לילד.",
+    "errors.NAME_TOO_LONG": "השם ארוך מדי: עד 30 תווים.",
+    "errors.INVALID_AVATAR": "יש לבחור אווטאר מהרשימה.",
+    "errors.AVATAR_TAKEN": "האווטאר הזה כבר תפוס על ידי ילד אחר. אפשר לבחור אחר.",
+    "errors.INVALID_BIRTH_DATE": "כדאי לבדוק את תאריך הלידה: נדרשים שנה וחודש, ולא בעתיד.",
+    "errors.TOO_MANY_CHILDREN": "כבר הגעתם למספר הילדים המרבי במשפחה.",
+    "errors.INVALID_LANGUAGE": "השפה הזאת אינה נתמכת.",
+    "errors.INVALID_ANSWER_LEVEL": "אין רמה כזאת. אפשר לבחור ★, ★★ או ★★★.",
+    "errors.NETWORK": "אין חיבור, אפשר לנסות שוב.",
+    "errors.UNKNOWN": "משהו השתבש. אפשר לנסות שוב.",
   },
   ru: {
     "app.name": "Умный слон",
@@ -333,6 +371,25 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "progress.recent.minutes": "{n} мин",
     "progress.recent.stars": "Звёзд: {n}",
     "progress.empty": "Пока нет игр за этот период",
+    "errors.INVALID_EMAIL": "Похоже, в адресе почты опечатка. Проверьте его.",
+    "errors.PASSWORD_TOO_SHORT": "Пароль слишком короткий: нужно не меньше 8 символов.",
+    "errors.PASSWORD_TOO_LONG": "Пароль слишком длинный. Выберите покороче.",
+    "errors.CONSENT_REQUIRED": "Чтобы зарегистрироваться, подтвердите, что вы родитель или опекун и согласны с политикой конфиденциальности.",
+    "errors.EMAIL_TAKEN": "Эта почта уже зарегистрирована. Попробуйте войти.",
+    "errors.INVALID_CREDENTIALS": "Не получилось войти: проверьте почту и пароль.",
+    "errors.NOT_LOGGED_IN": "Нужно войти заново.",
+    "errors.TOO_MANY_ATTEMPTS": "Слишком много попыток входа. Подождите 15 минут и попробуйте снова.",
+    "errors.WRONG_PASSWORD": "Пароль не подошёл. Проверьте и попробуйте ещё раз.",
+    "errors.NAME_REQUIRED": "Напишите имя или прозвище ребёнка.",
+    "errors.NAME_TOO_LONG": "Имя слишком длинное: не больше 30 символов.",
+    "errors.INVALID_AVATAR": "Выберите аватар из списка.",
+    "errors.AVATAR_TAKEN": "Этот аватар уже занят другим ребёнком. Выберите другой.",
+    "errors.INVALID_BIRTH_DATE": "Проверьте дату рождения: нужны год и месяц, не из будущего.",
+    "errors.TOO_MANY_CHILDREN": "В семье уже максимальное число детей.",
+    "errors.INVALID_LANGUAGE": "Этот язык не поддерживается.",
+    "errors.INVALID_ANSWER_LEVEL": "Такого уровня нет. Выберите ★, ★★ или ★★★.",
+    "errors.NETWORK": "Нет связи, попробуйте ещё раз.",
+    "errors.UNKNOWN": "Что-то пошло не так. Попробуйте ещё раз.",
   },
   uk: {
     "app.name": "Розумний слон",
@@ -443,5 +500,24 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "progress.recent.minutes": "{n} хв",
     "progress.recent.stars": "Зірок: {n}",
     "progress.empty": "Поки немає ігор за цей період",
+    "errors.INVALID_EMAIL": "Схоже, в адресі пошти є одруківка. Перевірте її.",
+    "errors.PASSWORD_TOO_SHORT": "Пароль закороткий: потрібно щонайменше 8 символів.",
+    "errors.PASSWORD_TOO_LONG": "Пароль задовгий. Виберіть коротший.",
+    "errors.CONSENT_REQUIRED": "Щоб зареєструватися, підтвердьте, що ви батько, мати чи опікун і погоджуєтеся з політикою конфіденційності.",
+    "errors.EMAIL_TAKEN": "Ця пошта вже зареєстрована. Спробуйте увійти.",
+    "errors.INVALID_CREDENTIALS": "Не вдалося увійти: перевірте пошту й пароль.",
+    "errors.NOT_LOGGED_IN": "Потрібно увійти знову.",
+    "errors.TOO_MANY_ATTEMPTS": "Забагато спроб входу. Зачекайте 15 хвилин і спробуйте знову.",
+    "errors.WRONG_PASSWORD": "Пароль не підійшов. Перевірте й спробуйте ще раз.",
+    "errors.NAME_REQUIRED": "Напишіть ім’я або прізвисько дитини.",
+    "errors.NAME_TOO_LONG": "Ім’я задовге: не більше 30 символів.",
+    "errors.INVALID_AVATAR": "Виберіть аватар зі списку.",
+    "errors.AVATAR_TAKEN": "Цей аватар уже зайнятий іншою дитиною. Виберіть інший.",
+    "errors.INVALID_BIRTH_DATE": "Перевірте дату народження: потрібні рік і місяць, не з майбутнього.",
+    "errors.TOO_MANY_CHILDREN": "У родині вже максимальна кількість дітей.",
+    "errors.INVALID_LANGUAGE": "Ця мова не підтримується.",
+    "errors.INVALID_ANSWER_LEVEL": "Такого рівня немає. Виберіть ★, ★★ або ★★★.",
+    "errors.NETWORK": "Немає зв’язку, спробуйте ще раз.",
+    "errors.UNKNOWN": "Щось пішло не так. Спробуйте ще раз.",
   },
 };
