@@ -12,7 +12,8 @@ export function Header() {
   const { config } = usePageHeaderState();
   const location = useLocation();
   const navigate = useNavigate();
-  const isHome = location.pathname === "/";
+  // The welcome screen is the start screen of a visitor without an account: brand instead of a back button
+  const isHome = location.pathname === "/" || location.pathname === "/welcome";
 
   function goBack() {
     // Fall back to home when the page was opened directly (no history entry)

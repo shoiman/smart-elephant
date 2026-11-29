@@ -16,14 +16,13 @@ import { SummaryCard } from "../../modules/parent-progress/SummaryCard";
 import { TopicsCard } from "../../modules/parent-progress/TopicsCard";
 import type { ProgressPeriod, ProgressResponse } from "../../services/api-types";
 import ProgressService from "../../services/progressService";
+import { useCurrentChild } from "../../app/session/useSession";
 import { formatMessage, useI18n } from "../../shared/i18n";
 import "../../modules/parent-progress/ParentProgress.css";
 
-// Mock child ID - in real app, this would come from user auth/selection
-const MOCK_CHILD_ID = 1;
-
 export function ProgressPage() {
   const { t, language } = useI18n();
+  const childId = useCurrentChild().id;
   const [period, setPeriod] = useState<ProgressPeriod>("week");
   const [progress, setProgress] = useState<ProgressResponse | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -33,7 +32,7 @@ export function ProgressPage() {
   // State changes only in the response callbacks; a response for an older period is dropped
   useEffect(() => {
     let ignore = false;
-    ProgressService.getProgress(MOCK_CHILD_ID, period)
+    ProgressService.getProgress(childId, period)
       .then((response) => {
         if (ignore) return;
         setProgress(response);
@@ -47,7 +46,7 @@ export function ProgressPage() {
     return () => {
       ignore = true;
     };
-  }, [period, loadCount]);
+  }, [childId, period, loadCount]);
 
   function changePeriod(next: ProgressPeriod) {
     if (next === period) return;

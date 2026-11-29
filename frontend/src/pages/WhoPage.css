@@ -1,0 +1,9 @@
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: min(100%, 420px);
+  margin: var(--space-6) auto 0;
+  padding: 0;
+  list-style: none;
+}

@@ -2,23 +2,41 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import { HomePage } from "../../pages/HomePage";
 import { AnimalsPage } from "../../pages/AnimalsPage";
+import { ComingSoonPage } from "../../pages/ComingSoonPage";
 import { GamesPage } from "../../pages/GamesPage";
+import { NewChildStubPage } from "../../pages/parent/NewChildStubPage";
 import { ProgressPage } from "../../pages/parent/ProgressPage";
 import { ParentZone } from "../../components/ParentGate/ParentZone";
 import { StarsPage } from "../../pages/StarsPage";
+import { WelcomePage } from "../../pages/WelcomePage";
+import { WhoPage } from "../../pages/WhoPage";
 import { MainLayout } from "../layouts/MainLayout";
+import { RequireChild } from "../session/RequireChild";
 
 export function AppRouter() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-        <Route index element={<HomePage />} />
+        {/* Screens that work with one child: without a child the visitor is sent to fix that first */}
+        <Route element={<RequireChild />}>
+          <Route index element={<HomePage />} />
+          <Route path="games" element={<GamesPage />} />
+          <Route path="stars" element={<StarsPage />} />
+        </Route>
         <Route path="animals" element={<AnimalsPage />} />
-        <Route path="games" element={<GamesPage />} />
-        <Route path="stars" element={<StarsPage />} />
+
+        {/* Without a child */}
+        <Route path="welcome" element={<WelcomePage />} />
+        <Route path="login" element={<ComingSoonPage />} />
+        <Route path="register" element={<ComingSoonPage />} />
+        <Route path="who" element={<WhoPage />} />
+
         {/* Parents' zone: every page behind the hold-to-unlock gate */}
         <Route path="parent" element={<ParentZone />}>
-          <Route path="progress" element={<ProgressPage />} />
+          <Route element={<RequireChild />}>
+            <Route path="progress" element={<ProgressPage />} />
+          </Route>
+          <Route path="children/new" element={<NewChildStubPage />} />
         </Route>
         <Route path="progress" element={<Navigate replace to="/stars" />} />
       </Route>

@@ -13,14 +13,13 @@ import { useHostVoice } from "../modules/stars/useHostVoice";
 import { StarsService } from "../services/starsService";
 import type { StarsResponse } from "../services/api-types";
 import { AlbumIcon, LockIcon, PlayIcon, SpeakerIcon, StarIcon } from "../shared/icons/Icons";
+import { useCurrentChild } from "../app/session/useSession";
 import { useI18n } from "../shared/i18n";
 import type { TranslationKey } from "../shared/i18n/translations";
 import { usePageHeader } from "../shared/layout/PageHeaderContext";
 import type { Animal } from "../types/animal";
 import "./StarsPage.css";
 
-// Mock child ID - in real app, this would come from user auth/selection
-const MOCK_CHILD_ID = 1;
 /** More stars than this would not fit the jar; the child does not count them anyway */
 const MAX_TODAY_STARS = 10;
 /** Delay between the stars appearing one by one */
@@ -38,6 +37,7 @@ function capitalize(text: string): string {
 
 export function StarsPage() {
   const { t, language } = useI18n();
+  const childId = useCurrentChild().id;
   const { say } = useHostVoice(language);
   usePageHeader({ title: t("stars.title") });
 
@@ -52,7 +52,7 @@ export function StarsPage() {
   // State changes only in the response callbacks; "ignore" drops a response that came after leaving the page
   useEffect(() => {
     let ignore = false;
-    StarsService.getStars(MOCK_CHILD_ID)
+    StarsService.getStars(childId)
       .then((response) => {
         if (ignore) return;
         setStars(response);
@@ -66,7 +66,7 @@ export function StarsPage() {
     return () => {
       ignore = true;
     };
-  }, [loadCount]);
+  }, [childId, loadCount]);
 
   function retry() {
     setStatus("loading");

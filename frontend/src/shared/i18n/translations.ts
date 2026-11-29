@@ -128,6 +128,19 @@ export interface TranslationMessages {
   readonly "errors.INVALID_ANSWER_LEVEL": string;
   readonly "errors.NETWORK": string;
   readonly "errors.UNKNOWN": string;
+  // Texts of the designer (docs/for-designer/AUTH_TEXTS_DRAFT.md); session.* are temporary, removed with the stubs
+  readonly "common.network": string;
+  readonly "common.retry": string;
+  readonly "common.loading": string;
+  readonly "welcome.title": string;
+  readonly "welcome.play": string;
+  readonly "welcome.starting": string;
+  readonly "welcome.register": string;
+  readonly "welcome.haveAccount": string;
+  readonly "welcome.login": string;
+  readonly "account.logout": string;
+  readonly "session.soon": string;
+  readonly "session.profileSoon": string;
 }
 
 export type TranslationKey = keyof TranslationMessages;
@@ -261,6 +274,18 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "errors.INVALID_ANSWER_LEVEL": "אין רמה כזאת. אפשר לבחור ★, ★★ או ★★★.",
     "errors.NETWORK": "אין חיבור, אפשר לנסות שוב.",
     "errors.UNKNOWN": "משהו השתבש. אפשר לנסות שוב.",
+    "common.network": "אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב",
+    "common.retry": "לנסות שוב",
+    "common.loading": "טוען",
+    "welcome.title": "הקטנים לומדים לדבר יחד עם הפילון",
+    "welcome.play": "לשחק עכשיו",
+    "welcome.starting": "טוען…",
+    "welcome.register": "הרשמה",
+    "welcome.haveAccount": "כבר נרשמתם?",
+    "welcome.login": "לחצו כאן",
+    "account.logout": "יציאה",
+    "session.soon": "בקרוב",
+    "session.profileSoon": "יצירת פרופיל — בקרוב",
   },
   ru: {
     "app.name": "Умный слон",
@@ -390,6 +415,18 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "errors.INVALID_ANSWER_LEVEL": "Такого уровня нет. Выберите ★, ★★ или ★★★.",
     "errors.NETWORK": "Нет связи, попробуйте ещё раз.",
     "errors.UNKNOWN": "Что-то пошло не так. Попробуйте ещё раз.",
+    "common.network": "Нет связи. Проверьте интернет и попробуйте ещё раз",
+    "common.retry": "Попробовать ещё раз",
+    "common.loading": "Загружаем",
+    "welcome.title": "Малыш учится говорить вместе со слонёнком",
+    "welcome.play": "Играть сейчас",
+    "welcome.starting": "Загружаем…",
+    "welcome.register": "Зарегистрироваться",
+    "welcome.haveAccount": "Уже есть аккаунт?",
+    "welcome.login": "Войти",
+    "account.logout": "Выйти",
+    "session.soon": "Скоро",
+    "session.profileSoon": "Создание профиля — скоро",
   },
   uk: {
     "app.name": "Розумний слон",
@@ -519,5 +556,17 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "errors.INVALID_ANSWER_LEVEL": "Такого рівня немає. Виберіть ★, ★★ або ★★★.",
     "errors.NETWORK": "Немає зв’язку, спробуйте ще раз.",
     "errors.UNKNOWN": "Щось пішло не так. Спробуйте ще раз.",
+    "common.network": "Немає зв'язку. Перевірте інтернет і спробуйте ще раз",
+    "common.retry": "Спробувати ще раз",
+    "common.loading": "Завантажуємо",
+    "welcome.title": "Малюк вчиться говорити разом зі слоненям",
+    "welcome.play": "Грати зараз",
+    "welcome.starting": "Завантажуємо…",
+    "welcome.register": "Зареєструватися",
+    "welcome.haveAccount": "Вже є акаунт?",
+    "welcome.login": "Увійти",
+    "account.logout": "Вийти",
+    "session.soon": "Незабаром",
+    "session.profileSoon": "Створення профілю — незабаром",
   },
 };

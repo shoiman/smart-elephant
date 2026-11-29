@@ -37,12 +37,12 @@ import { playAudio, speakText } from "../services/audioService";
 import GameService from "../services/gameService";
 import QuestionService from "../services/questionService";
 import { AlbumIcon, ArrowForwardIcon, MicIcon, RefreshIcon, SendIcon, SpeakerIcon } from "../shared/icons/Icons";
+import { useCurrentChild } from "../app/session/useSession";
 import { formatMessage, useI18n } from "../shared/i18n";
 import { usePageHeader } from "../shared/layout/PageHeaderContext";
 import "./GamesPage.css";
 
 // Mock child ID - in real app, this would come from user auth/selection
-const MOCK_CHILD_ID = 1;
 /** At most this many questions about one animal ("Who is this?" included); fewer if the animal has fewer topics. */
 const QUESTIONS_PER_GAME = 5;
 // Toddler cards: a pressed card waits for the backend at most this long, then quietly comes back
@@ -67,6 +67,7 @@ type Phase =
 
 export function GamesPage() {
   const { t, language } = useI18n();
+  const childId = useCurrentChild().id;
   const speech = useSpeechRecognition(language);
 
   const [phase, setPhase] = useState<Phase>("starting");
@@ -183,7 +184,7 @@ export function GamesPage() {
     async (animalName: string) => {
       setPhase("loading");
       try {
-        const nextQuestion = await QuestionService.getNextQuestion(MOCK_CHILD_ID, language, level, {
+        const nextQuestion = await QuestionService.getNextQuestion(childId, language, level, {
           animal: animalName,
           asked: askedTopicsRef.current,
         });
@@ -193,7 +194,7 @@ export function GamesPage() {
         fail(() => void loadQuestion(animalName));
       }
     },
-    [fail, language, level, showQuestion],
+    [childId, fail, language, level, showQuestion],
   );
 
   const startGame = useCallback(async () => {
@@ -203,17 +204,17 @@ export function GamesPage() {
     askedTopicsRef.current = [];
     try {
       // "Who is this?" about a new animal; it also tells how many questions this animal has
-      const first = await QuestionService.getNextQuestion(MOCK_CHILD_ID, language, level);
+      const first = await QuestionService.getNextQuestion(childId, language, level);
       const length = Math.min(QUESTIONS_PER_GAME, 1 + (first.remainingQuestions ?? QUESTIONS_PER_GAME - 1));
       setGameLength(length);
-      const started = await GameService.startGame({ childId: MOCK_CHILD_ID, numQuestions: length });
+      const started = await GameService.startGame({ childId, numQuestions: length });
       setSessionId(started.gameSessionId);
       showQuestion(first);
     } catch (error) {
       console.error("Failed to start game:", error);
       fail(() => void startGame());
     }
-  }, [fail, language, level, showQuestion]);
+  }, [childId, fail, language, level, showQuestion]);
 
   // The host's feedback aloud: praise, encouragement after a miss, or the answer said together.
   // Azure audio comes with the question (feedbackAudio, keyed by the exact text); the browser voice is
