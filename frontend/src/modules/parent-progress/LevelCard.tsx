@@ -7,7 +7,7 @@ import { formatMessage, useI18n } from "../../shared/i18n";
  */
 export function LevelCard() {
   const { t } = useI18n();
-  const [level] = useLevelPreference();
+  const { level } = useLevelPreference();
 
   return (
     <div className="pp-card pp-level">

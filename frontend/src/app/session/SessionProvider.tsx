@@ -153,6 +153,17 @@ export function SessionProvider({ children }: PropsWithChildren) {
     [state],
   );
 
+  const updateChild = useCallback((updated: Child) => {
+    setState((current) => {
+      if (current.status !== "ready") return current;
+      if (current.parent) {
+        const kids = current.parent.children.map((kid) => (kid.id === updated.id ? updated : kid));
+        return { ...current, parent: { ...current.parent, children: kids } };
+      }
+      return current.guest?.id === updated.id ? { ...current, guest: updated } : current;
+    });
+  }, []);
+
   const refresh = useCallback(async () => {
     if (state.status === "ready" && state.guest) {
       applyGuest(await AuthService.guest(languageRef.current));
@@ -185,10 +196,11 @@ export function SessionProvider({ children }: PropsWithChildren) {
       logout,
       playAsGuest,
       selectChild,
+      updateChild,
       refresh,
       retry,
     };
-  }, [state, register, login, logout, playAsGuest, selectChild, refresh, retry]);
+  }, [state, register, login, logout, playAsGuest, selectChild, updateChild, refresh, retry]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

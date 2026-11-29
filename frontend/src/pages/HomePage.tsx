@@ -12,7 +12,7 @@ import "./HomePage.css";
 export function HomePage() {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const [level, setLevel] = useLevelPreference();
+  const { level, changeLevel, error: levelError } = useLevelPreference();
 
   const sections = [
     // Temporarily hidden until these sections have real content:
@@ -36,7 +36,12 @@ export function HomePage() {
         <ArrowForwardIcon className="btn__icon" />
       </button>
 
-      <LevelPicker className="home__level" onChange={setLevel} value={level} />
+      <LevelPicker className="home__level" onChange={changeLevel} value={level} />
+      {levelError && (
+        <p className="home__level-error" role="alert">
+          {levelError}
+        </p>
+      )}
 
       <nav aria-label={t("app.name")} className="home-nav">
         {sections.map((section) => (
