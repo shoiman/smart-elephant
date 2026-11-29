@@ -42,7 +42,6 @@ import { formatMessage, useI18n } from "../shared/i18n";
 import { usePageHeader } from "../shared/layout/PageHeaderContext";
 import "./GamesPage.css";
 
-// Mock child ID - in real app, this would come from user auth/selection
 /** At most this many questions about one animal ("Who is this?" included); fewer if the animal has fewer topics. */
 const QUESTIONS_PER_GAME = 5;
 // Toddler cards: a pressed card waits for the backend at most this long, then quietly comes back
