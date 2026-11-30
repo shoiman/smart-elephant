@@ -125,8 +125,25 @@ export interface TranslationMessages {
   readonly "welcome.login": string;
   readonly "account.logout": string;
   readonly "session.soon": string;
-  readonly "session.profileSoon": string;
   readonly "child.avatar.taken.aria": string;
+  readonly "child.title.new": string;
+  readonly "child.title.edit": string;
+  readonly "child.name.label": string;
+  readonly "child.avatar.label": string;
+  readonly "child.avatar.hint": string;
+  readonly "child.birth.label": string;
+  readonly "child.birth.optional": string;
+  readonly "child.birth.month": string;
+  readonly "child.birth.year": string;
+  readonly "child.save": string;
+  readonly "child.saving": string;
+  readonly "child.delete": string;
+  readonly "child.delete.title": string;
+  readonly "child.delete.body": string;
+  readonly "child.delete.confirm": string;
+  readonly "common.cancel": string;
+  readonly "common.parents": string;
+  readonly "common.back": string;
   readonly "auth.email.invalid": string;
   readonly "auth.password.tooShort": string;
   readonly "auth.password.tooLong": string;
@@ -288,8 +305,25 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "welcome.login": "לחצו כאן",
     "account.logout": "יציאה",
     "session.soon": "בקרוב",
-    "session.profileSoon": "יצירת פרופיל — בקרוב",
     "child.avatar.taken.aria": "{animal} — כבר נבחרה לילד אחר",
+    "child.title.new": "פרופיל חדש",
+    "child.title.edit": "פרופיל הילד",
+    "child.name.label": "שם או כינוי",
+    "child.avatar.label": "חיה",
+    "child.avatar.hint": "לפי החיה הילד מזהה את עצמו בלי לקרוא",
+    "child.birth.label": "חודש ושנת לידה",
+    "child.birth.optional": "לא חובה",
+    "child.birth.month": "חודש",
+    "child.birth.year": "שנה",
+    "child.save": "שמירה",
+    "child.saving": "שומרים…",
+    "child.delete": "מחיקת הפרופיל",
+    "child.delete.title": "למחוק את הפרופיל של {name}?",
+    "child.delete.body": "הכוכבים וההתקדמות יימחקו לצמיתות.",
+    "child.delete.confirm": "מחיקה",
+    "common.cancel": "ביטול",
+    "common.parents": "להורים",
+    "common.back": "חזרה",
     "auth.email.invalid": "כתובת האימייל לא תקינה",
     "auth.password.tooShort": "הסיסמה צריכה להכיל לפחות 8 תווים",
     "auth.password.tooLong": "הסיסמה ארוכה מדי — נסו סיסמה קצרה יותר",
@@ -447,8 +481,25 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "welcome.login": "Войти",
     "account.logout": "Выйти",
     "session.soon": "Скоро",
-    "session.profileSoon": "Создание профиля — скоро",
     "child.avatar.taken.aria": "{animal} — уже выбран для другого ребёнка",
+    "child.title.new": "Новый профиль",
+    "child.title.edit": "Профиль ребёнка",
+    "child.name.label": "Имя или прозвище",
+    "child.avatar.label": "Зверёк",
+    "child.avatar.hint": "По зверьку ребёнок узнаёт себя без чтения",
+    "child.birth.label": "Месяц и год рождения",
+    "child.birth.optional": "необязательно",
+    "child.birth.month": "Месяц",
+    "child.birth.year": "Год",
+    "child.save": "Сохранить",
+    "child.saving": "Сохраняем…",
+    "child.delete": "Удалить профиль",
+    "child.delete.title": "Удалить профиль «{name}»?",
+    "child.delete.body": "Звёзды и прогресс будут удалены навсегда.",
+    "child.delete.confirm": "Удалить",
+    "common.cancel": "Отмена",
+    "common.parents": "Для родителей",
+    "common.back": "Назад",
     "auth.email.invalid": "Проверьте email — в нём есть ошибка",
     "auth.password.tooShort": "Пароль — минимум 8 символов",
     "auth.password.tooLong": "Пароль слишком длинный — сделайте его короче",
@@ -606,8 +657,25 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "welcome.login": "Увійти",
     "account.logout": "Вийти",
     "session.soon": "Незабаром",
-    "session.profileSoon": "Створення профілю — незабаром",
     "child.avatar.taken.aria": "{animal} — вже обрано для іншої дитини",
+    "child.title.new": "Новий профіль",
+    "child.title.edit": "Профіль дитини",
+    "child.name.label": "Ім'я або прізвисько",
+    "child.avatar.label": "Звірятко",
+    "child.avatar.hint": "За звірятком дитина впізнає себе без читання",
+    "child.birth.label": "Місяць і рік народження",
+    "child.birth.optional": "необов'язково",
+    "child.birth.month": "Місяць",
+    "child.birth.year": "Рік",
+    "child.save": "Зберегти",
+    "child.saving": "Зберігаємо…",
+    "child.delete": "Видалити профіль",
+    "child.delete.title": "Видалити профіль «{name}»?",
+    "child.delete.body": "Зірки та прогрес буде видалено назавжди.",
+    "child.delete.confirm": "Видалити",
+    "common.cancel": "Скасувати",
+    "common.parents": "Для батьків",
+    "common.back": "Назад",
     "auth.email.invalid": "Перевірте email — у ньому є помилка",
     "auth.password.tooShort": "Пароль — щонайменше 8 символів",
     "auth.password.tooLong": "Пароль задовгий — зробіть його коротшим",

@@ -26,6 +26,10 @@ export interface SessionContextValue {
   readonly selectChild: (childId: number) => void;
   /** Puts a child as the server returned it (after a settings change) into the session */
   readonly updateChild: (child: Child) => void;
+  /** A profile was just created: it joins the family and becomes the child who plays */
+  readonly addChild: (child: Child) => void;
+  /** A profile was just deleted: it leaves the family, and the choice is dropped if it was the chosen one */
+  readonly removeChild: (childId: number) => void;
   /** Loads the parent (or the guest) again, e.g. after a child profile was created or deleted */
   readonly refresh: () => Promise<void>;
   /** After mode "error": tries to reach the server again */

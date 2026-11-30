@@ -28,6 +28,7 @@ function child(overrides: Partial<Child> = {}): Child {
     answerLevel: "toddler",
     guest: false,
     createdAt: "2026-11-29T10:00:00",
+    stars: 0,
     ...overrides,
   };
 }

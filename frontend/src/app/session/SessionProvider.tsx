@@ -164,6 +164,36 @@ export function SessionProvider({ children }: PropsWithChildren) {
     });
   }, []);
 
+  const addChild = useCallback(
+    (child: Child) => {
+      if (state.status !== "ready" || !state.parent) return;
+      // Oldest first, like the server's list; a guest that became a profile keeps its old place
+      const family = [...state.parent.children.filter((kid) => kid.id !== child.id), child].sort((a, b) =>
+        a.createdAt.localeCompare(b.createdAt),
+      );
+      writeSelectedChildId(child.id);
+      clearGuestFlag();
+      httpClient.clearCache();
+      setState({ ...state, parent: { ...state.parent, children: family }, selectedChildId: child.id });
+    },
+    [state],
+  );
+
+  const removeChild = useCallback(
+    (childId: number) => {
+      if (state.status !== "ready" || !state.parent) return;
+      const wasChosen = state.selectedChildId === childId || readSelectedChildId() === childId;
+      if (wasChosen) clearSelectedChildId();
+      httpClient.clearCache();
+      setState({
+        ...state,
+        parent: { ...state.parent, children: state.parent.children.filter((kid) => kid.id !== childId) },
+        selectedChildId: state.selectedChildId === childId ? null : state.selectedChildId,
+      });
+    },
+    [state],
+  );
+
   const refresh = useCallback(async () => {
     if (state.status === "ready" && state.guest) {
       applyGuest(await AuthService.guest(languageRef.current));
@@ -197,10 +227,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
       playAsGuest,
       selectChild,
       updateChild,
+      addChild,
+      removeChild,
       refresh,
       retry,
     };
-  }, [state, register, login, logout, playAsGuest, selectChild, updateChild, refresh, retry]);
+  }, [state, register, login, logout, playAsGuest, selectChild, updateChild, addChild, removeChild, refresh, retry]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

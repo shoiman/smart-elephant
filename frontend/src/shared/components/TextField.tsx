@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 import { useId } from "react";
 
-import { AlertCircleIcon } from "../icons/Icons";
+import { FieldError } from "./FieldError";
 import "./TextField.css";
 
 interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id" | "className"> {
@@ -10,22 +10,27 @@ interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "id
   readonly error?: ReactNode;
   /** Quiet help under the field; replaced by the error while there is one */
   readonly hint?: string;
+  /** Small text on the label line at the end (a character counter) */
+  readonly labelAside?: ReactNode;
   /** A button inside the field at the end (the "show password" eye) */
   readonly endAdornment?: ReactNode;
   readonly ref?: Ref<HTMLInputElement>;
 }
 
 /** Label above, 56px field, error or hint below; the label and the messages are tied to the input for screen readers */
-export function TextField({ label, error, hint, endAdornment, ref, ...inputProps }: TextFieldProps) {
+export function TextField({ label, error, hint, labelAside, endAdornment, ref, ...inputProps }: TextFieldProps) {
   const id = useId();
   const messageId = `${id}-message`;
   const hasMessage = Boolean(error) || Boolean(hint);
 
   return (
     <div className="text-field">
-      <label className="text-field__label" htmlFor={id}>
-        {label}
-      </label>
+      <div className="text-field__label-row">
+        <label className="text-field__label" htmlFor={id}>
+          {label}
+        </label>
+        {labelAside && <span className="text-field__aside">{labelAside}</span>}
+      </div>
       <div className="text-field__control">
         <input
           {...inputProps}
@@ -38,10 +43,7 @@ export function TextField({ label, error, hint, endAdornment, ref, ...inputProps
         {endAdornment && <span className="text-field__end">{endAdornment}</span>}
       </div>
       {error ? (
-        <p className="text-field__error" id={messageId}>
-          <AlertCircleIcon className="text-field__error-icon" />
-          <span>{error}</span>
-        </p>
+        <FieldError id={messageId}>{error}</FieldError>
       ) : (
         hint && (
           <p className="text-field__hint" id={messageId}>

@@ -14,6 +14,7 @@ function child(id: number): Child {
     answerLevel: "toddler",
     guest: false,
     createdAt: "2026-11-27T10:00:00",
+    stars: 0,
   };
 }
 

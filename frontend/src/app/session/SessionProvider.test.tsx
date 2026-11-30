@@ -35,6 +35,7 @@ function child(id: number, overrides: Partial<Child> = {}): Child {
     answerLevel: "toddler",
     guest: false,
     createdAt: "2026-11-27T10:00:00",
+    stars: 0,
     ...overrides,
   };
 }
@@ -270,5 +271,81 @@ describe("вход, регистрация, выход, гость", () => {
     await act(() => result.current.refresh());
 
     expect(result.current.parent?.children).toHaveLength(2);
+  });
+});
+
+describe("профили: добавление и удаление без запроса к серверу", () => {
+  it("addChild: новый ребёнок в семье, он выбран и запомнен, кэш сброшен", async () => {
+    auth.me.mockResolvedValue(family(5));
+    const { result } = renderSession();
+    await waitFor(() => expect(result.current.mode).toBe("parent"));
+    vi.mocked(httpClient.clearCache).mockClear();
+
+    act(() => result.current.addChild(child(6, { createdAt: "2026-11-28T10:00:00" })));
+
+    expect(result.current.parent?.children.map((kid) => kid.id)).toEqual([5, 6]);
+    expect(result.current.currentChild?.id).toBe(6);
+    expect(window.localStorage.getItem("smart-elephant.child")).toBe("6");
+    expect(httpClient.clearCache).toHaveBeenCalled();
+  });
+
+  it("addChild: семья остаётся по порядку создания (гость, ставший профилем, не уходит в конец)", async () => {
+    auth.me.mockResolvedValue({
+      email: "mom@example.com",
+      children: [child(5, { createdAt: "2026-11-27T10:00:00" })],
+    });
+    const { result } = renderSession();
+    await waitFor(() => expect(result.current.mode).toBe("parent"));
+
+    act(() => result.current.addChild(child(2, { createdAt: "2026-11-26T09:00:00" })));
+
+    expect(result.current.parent?.children.map((kid) => kid.id)).toEqual([2, 5]);
+  });
+
+  it("addChild: флаг гостя на устройстве снят", async () => {
+    window.localStorage.setItem("smart-elephant.guest", "1");
+    auth.me.mockResolvedValue(family());
+    const { result } = renderSession();
+    await waitFor(() => expect(result.current.mode).toBe("parent"));
+
+    act(() => result.current.addChild(child(9)));
+
+    expect(window.localStorage.getItem("smart-elephant.guest")).toBeNull();
+  });
+
+  it("removeChild: ребёнок уходит из семьи; если он был выбран — выбор сброшен", async () => {
+    window.localStorage.setItem("smart-elephant.child", "6");
+    auth.me.mockResolvedValue(family(5, 6, 7));
+    const { result } = renderSession();
+    await waitFor(() => expect(result.current.mode).toBe("parent"));
+    expect(result.current.currentChild?.id).toBe(6);
+
+    act(() => result.current.removeChild(6));
+
+    expect(result.current.parent?.children.map((kid) => kid.id)).toEqual([5, 7]);
+    expect(result.current.currentChild).toBeNull();
+    expect(window.localStorage.getItem("smart-elephant.child")).toBeNull();
+  });
+
+  it("removeChild: удалили другого — выбор остаётся", async () => {
+    window.localStorage.setItem("smart-elephant.child", "6");
+    auth.me.mockResolvedValue(family(5, 6));
+    const { result } = renderSession();
+    await waitFor(() => expect(result.current.mode).toBe("parent"));
+
+    act(() => result.current.removeChild(5));
+
+    expect(result.current.currentChild?.id).toBe(6);
+  });
+
+  it("removeChild: остался один ребёнок — он выбирается сам", async () => {
+    auth.me.mockResolvedValue(family(5, 6));
+    const { result } = renderSession();
+    await waitFor(() => expect(result.current.mode).toBe("parent"));
+    expect(result.current.currentChild).toBeNull();
+
+    act(() => result.current.removeChild(5));
+
+    expect(result.current.currentChild?.id).toBe(6);
   });
 });

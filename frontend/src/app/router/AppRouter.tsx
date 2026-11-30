@@ -5,7 +5,7 @@ import { HomePage } from "../../pages/HomePage";
 import { AnimalsPage } from "../../pages/AnimalsPage";
 import { LoginPage, RegisterPage } from "../../pages/AuthPages";
 import { GamesPage } from "../../pages/GamesPage";
-import { NewChildStubPage } from "../../pages/parent/NewChildStubPage";
+import { ChildProfilePage } from "../../pages/parent/ChildProfilePage";
 import { PrivacyPage } from "../../pages/PrivacyPage";
 import { ProgressPage } from "../../pages/parent/ProgressPage";
 import { ParentZone } from "../../components/ParentGate/ParentZone";
@@ -57,7 +57,8 @@ export function AppRouter() {
           <Route element={<RequireChild />}>
             <Route path="progress" element={<ProgressPage />} />
           </Route>
-          <Route path="children/new" element={<NewChildStubPage />} />
+          <Route path="children/new" element={<ChildProfilePage />} />
+          <Route path="children/:childId" element={<ChildProfilePage />} />
         </Route>
         <Route path="progress" element={<Navigate replace to="/stars" />} />
       </Route>

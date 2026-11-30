@@ -208,6 +208,8 @@ export interface Child {
   answerLevel: AnswerLevel;
   guest: boolean;
   createdAt: string;
+  /** Finished games of this child, one star each (the same count as on the "My stars" screen) */
+  stars: number;
 }
 
 /** GET /auth/me, also the answer of register and login */
