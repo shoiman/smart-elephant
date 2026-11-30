@@ -349,3 +349,46 @@ describe("профили: добавление и удаление без зап
     expect(result.current.currentChild?.id).toBe(6);
   });
 });
+
+describe("удаление аккаунта и устойчивый refresh", () => {
+  it("deleteAccount: сервер удаляет, сессия — аноним, выбор и флаг на устройстве стёрты", async () => {
+    window.localStorage.setItem("smart-elephant.child", "6");
+    window.localStorage.setItem("smart-elephant.guest", "1");
+    auth.me.mockResolvedValue(family(5, 6));
+    auth.deleteAccount.mockResolvedValue(undefined);
+    const { result } = renderSession();
+    await waitFor(() => expect(result.current.mode).toBe("parent"));
+    vi.mocked(httpClient.clearCache).mockClear();
+
+    await act(() => result.current.deleteAccount("elephant123"));
+
+    expect(auth.deleteAccount).toHaveBeenCalledWith("elephant123");
+    expect(result.current.mode).toBe("anonymous");
+    expect(result.current.currentChild).toBeNull();
+    expect(window.localStorage.getItem("smart-elephant.child")).toBeNull();
+    expect(window.localStorage.getItem("smart-elephant.guest")).toBeNull();
+    expect(httpClient.clearCache).toHaveBeenCalled();
+  });
+
+  it("deleteAccount: неверный пароль — родитель остаётся, ошибка уходит форме", async () => {
+    auth.me.mockResolvedValue(family(5));
+    auth.deleteAccount.mockRejectedValue(new HttpClientError(400, { code: "WRONG_PASSWORD" }, "x"));
+    const { result } = renderSession();
+    await waitFor(() => expect(result.current.mode).toBe("parent"));
+
+    await expect(act(() => result.current.deleteAccount("oops"))).rejects.toMatchObject({ code: "WRONG_PASSWORD" });
+
+    expect(result.current.mode).toBe("parent");
+  });
+
+  it("refresh не меняет identity после обновления (экран может вызывать его при открытии без цикла)", async () => {
+    auth.me.mockResolvedValue(family(5));
+    const { result } = renderSession();
+    await waitFor(() => expect(result.current.mode).toBe("parent"));
+    const before = result.current.refresh;
+
+    await act(() => result.current.refresh());
+
+    expect(result.current.refresh).toBe(before);
+  });
+});

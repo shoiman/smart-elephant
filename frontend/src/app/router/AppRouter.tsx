@@ -5,6 +5,7 @@ import { HomePage } from "../../pages/HomePage";
 import { AnimalsPage } from "../../pages/AnimalsPage";
 import { LoginPage, RegisterPage } from "../../pages/AuthPages";
 import { GamesPage } from "../../pages/GamesPage";
+import { AccountPage } from "../../pages/parent/AccountPage";
 import { ChildProfilePage } from "../../pages/parent/ChildProfilePage";
 import { PrivacyPage } from "../../pages/PrivacyPage";
 import { ProgressPage } from "../../pages/parent/ProgressPage";
@@ -57,8 +58,8 @@ export function AppRouter() {
           <Route element={<RequireChild />}>
             <Route path="progress" element={<ProgressPage />} />
           </Route>
-          {/* Temporary until the account screen (F8) and the "save the stars" sheet (F9) exist */}
-          <Route path="account" element={<Navigate replace to="/parent/progress" />} />
+          <Route path="account" element={<AccountPage />} />
+          {/* Temporary until the "save the stars" sheet (F9) exists */}
           <Route path="save-stars" element={<Navigate replace to="/register" />} />
           <Route path="children/new" element={<ChildProfilePage />} />
           <Route path="children/:childId" element={<ChildProfilePage />} />

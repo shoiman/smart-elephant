@@ -126,6 +126,19 @@ export interface TranslationMessages {
   readonly "account.logout": string;
   readonly "session.soon": string;
   readonly "child.avatar.taken.aria": string;
+  readonly "account.title": string;
+  readonly "account.kids": string;
+  readonly "account.kid.meta": string;
+  readonly "account.kid.edit": string;
+  readonly "account.kids.count": string;
+  readonly "account.signin": string;
+  readonly "account.delete": string;
+  readonly "account.delete.hint": string;
+  readonly "account.delete.password": string;
+  readonly "account.deleting": string;
+  readonly "account.delete.title": string;
+  readonly "account.delete.body": string;
+  readonly "account.delete.confirm": string;
   readonly "who.repeat": string;
   readonly "who.add": string;
   readonly "who.kid": string;
@@ -316,6 +329,19 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "account.logout": "יציאה",
     "session.soon": "בקרוב",
     "child.avatar.taken.aria": "{animal} — כבר נבחרה לילד אחר",
+    "account.title": "אזור אישי",
+    "account.kids": "ילדים",
+    "account.kid.meta": "רמה {stars} · כוכבים: {n}",
+    "account.kid.edit": "עריכה",
+    "account.kids.count": "{n} מתוך 6",
+    "account.signin": "כניסה לאזור האישי",
+    "account.delete": "מחיקת החשבון",
+    "account.delete.hint": "יימחקו הפרופילים של כל הילדים, הכוכבים וההתקדמות שלהם. אי אפשר לבטל את זה.",
+    "account.delete.password": "סיסמה",
+    "account.deleting": "מוחקים…",
+    "account.delete.title": "למחוק את החשבון?",
+    "account.delete.body": "הפרופילים של כל הילדים, הכוכבים וההתקדמות שלהם יימחקו לצמיתות. הזינו סיסמה לאישור.",
+    "account.delete.confirm": "מחיקה לצמיתות",
     "who.repeat": "להשמיע שוב",
     "who.add": "הוספת ילד",
     "who.kid": "{name} — {animal}",
@@ -502,6 +528,19 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "account.logout": "Выйти",
     "session.soon": "Скоро",
     "child.avatar.taken.aria": "{animal} — уже выбран для другого ребёнка",
+    "account.title": "Аккаунт",
+    "account.kids": "Дети",
+    "account.kid.meta": "Уровень {stars} · звёзд: {n}",
+    "account.kid.edit": "Изменить",
+    "account.kids.count": "{n} из 6",
+    "account.signin": "Вход в аккаунт",
+    "account.delete": "Удалить аккаунт",
+    "account.delete.hint": "Удалятся профили всех детей, их звёзды и прогресс. Отменить это нельзя.",
+    "account.delete.password": "Пароль",
+    "account.deleting": "Удаляем…",
+    "account.delete.title": "Удалить аккаунт?",
+    "account.delete.body": "Профили всех детей, их звёзды и прогресс будут удалены навсегда. Введите пароль, чтобы подтвердить.",
+    "account.delete.confirm": "Удалить навсегда",
     "who.repeat": "Повторить вопрос",
     "who.add": "Добавить ребёнка",
     "who.kid": "{name} — {animal}",
@@ -688,6 +727,19 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "account.logout": "Вийти",
     "session.soon": "Незабаром",
     "child.avatar.taken.aria": "{animal} — вже обрано для іншої дитини",
+    "account.title": "Акаунт",
+    "account.kids": "Діти",
+    "account.kid.meta": "Рівень {stars} · зірок: {n}",
+    "account.kid.edit": "Змінити",
+    "account.kids.count": "{n} з 6",
+    "account.signin": "Вхід в акаунт",
+    "account.delete": "Видалити акаунт",
+    "account.delete.hint": "Буде видалено профілі всіх дітей, їхні зірки та прогрес. Скасувати це неможливо.",
+    "account.delete.password": "Пароль",
+    "account.deleting": "Видаляємо…",
+    "account.delete.title": "Видалити акаунт?",
+    "account.delete.body": "Профілі всіх дітей, їхні зірки та прогрес буде видалено назавжди. Введіть пароль, щоб підтвердити.",
+    "account.delete.confirm": "Видалити назавжди",
     "who.repeat": "Повторити питання",
     "who.add": "Додати дитину",
     "who.kid": "{name} — {animal}",

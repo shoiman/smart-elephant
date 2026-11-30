@@ -1,13 +1,12 @@
-import { useLevelPreference } from "../answer-options";
+import type { AnswerLevel } from "../answer-options";
 import { formatMessage, useI18n } from "../../shared/i18n";
 
 /**
- * The answer level the parent chose on the home page (it does not change by itself), with what it means
+ * The answer level of the child whose progress is shown (the parent chose it on the home page; it does not change by itself), with what it means
  * for the child. Neutral on purpose: no colours, no "easy/hard" judgement of the child.
  */
-export function LevelCard() {
+export function LevelCard({ level }: { readonly level: AnswerLevel }) {
   const { t } = useI18n();
-  const { level } = useLevelPreference();
 
   return (
     <div className="pp-card pp-level">

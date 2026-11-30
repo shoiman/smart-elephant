@@ -30,7 +30,9 @@ export interface SessionContextValue {
   readonly addChild: (child: Child) => void;
   /** A profile was just deleted: it leaves the family, and the choice is dropped if it was the chosen one */
   readonly removeChild: (childId: number) => void;
-  /** Loads the parent (or the guest) again, e.g. after a child profile was created or deleted */
+  /** Deletes the account for good (the password confirms it) and forgets everything about it on this device */
+  readonly deleteAccount: (password: string) => Promise<void>;
+  /** Loads the parent (or the guest) again, e.g. to see the stars the children have earned since */
   readonly refresh: () => Promise<void>;
   /** After mode "error": tries to reach the server again */
   readonly retry: () => void;

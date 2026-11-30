@@ -222,3 +222,32 @@ export function PlusIcon({ className = "" }: IconProps) {
     </svg>
   );
 }
+
+/** An envelope: the email of the account */
+export function MailIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" className={className} {...strokeProps} strokeWidth={2}>
+      <rect height="14" rx="2" width="18" x="3" y="5" />
+      <path d="m3 7 9 6 9-6" />
+    </svg>
+  );
+}
+
+/** A door with an arrow: log out */
+export function LogoutIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" className={`icon--directional ${className}`} {...strokeProps} strokeWidth={2}>
+      <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3" />
+      <path d="m16 8 4 4-4 4M20 12H9" />
+    </svg>
+  );
+}
+
+/** A small arrow towards the end of the line (it mirrors in right-to-left languages): "open this row" */
+export function ChevronEndIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" className={`icon--directional ${className}`} {...strokeProps} strokeWidth={2.6}>
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+}

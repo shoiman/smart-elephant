@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { AnswersCard } from "../../modules/parent-progress/AnswersCard";
 import { DailyTip } from "../../modules/parent-progress/DailyTip";
 import { dayLabel } from "../../modules/parent-progress/format";
+import { ChildSwitch } from "../../modules/parent-progress/ChildSwitch";
 import { LevelCard } from "../../modules/parent-progress/LevelCard";
 import { PeriodSwitch } from "../../modules/parent-progress/PeriodSwitch";
 import { ProgressEmpty } from "../../modules/parent-progress/ProgressEmpty";
@@ -16,13 +17,16 @@ import { SummaryCard } from "../../modules/parent-progress/SummaryCard";
 import { TopicsCard } from "../../modules/parent-progress/TopicsCard";
 import type { ProgressPeriod, ProgressResponse } from "../../services/api-types";
 import ProgressService from "../../services/progressService";
-import { useCurrentChild } from "../../app/session/useSession";
+import { useCurrentChild, useSession } from "../../app/session/useSession";
 import { formatMessage, useI18n } from "../../shared/i18n";
 import "../../modules/parent-progress/ParentProgress.css";
 
 export function ProgressPage() {
   const { t, language } = useI18n();
-  const childId = useCurrentChild().id;
+  const current = useCurrentChild();
+  const { parent } = useSession();
+  /** The child whose progress is shown: the one who plays now, until the parent picks another */
+  const [childId, setChildId] = useState(current.id);
   const [period, setPeriod] = useState<ProgressPeriod>("week");
   const [progress, setProgress] = useState<ProgressResponse | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -54,10 +58,19 @@ export function ProgressPage() {
     setPeriod(next);
   }
 
+  function changeChild(next: number) {
+    if (next === childId) return;
+    setStatus("loading");
+    setChildId(next);
+  }
+
   function retry() {
     setStatus("loading");
     setLoadCount((count) => count + 1);
   }
+
+  const family = parent?.children ?? [];
+  const shownChild = family.find((child) => child.id === childId) ?? current;
 
   const lastGame = progress?.lastGameAt
     ? formatMessage(t("progress.lastGame"), {
@@ -74,6 +87,8 @@ export function ProgressPage() {
           {lastGame && ` · ${lastGame}`}
         </p>
       </div>
+
+      {family.length > 1 && <ChildSwitch childrenOfFamily={family} onChange={changeChild} value={childId} />}
 
       <PeriodSwitch onChange={changePeriod} value={period} />
 
@@ -94,7 +109,7 @@ export function ProgressPage() {
         <>
           <SummaryCard progress={progress} />
           {progress.answers.total > 0 && <AnswersCard answers={progress.answers} />}
-          <LevelCard />
+          <LevelCard level={shownChild.answerLevel} />
           {progress.topics.length > 0 && <TopicsCard topics={progress.topics} />}
           {progress.repeat.length > 0 && <RepeatCard repeat={progress.repeat} />}
           {progress.repeat.length > 0 && <DailyTip pair={progress.repeat[0]} />}

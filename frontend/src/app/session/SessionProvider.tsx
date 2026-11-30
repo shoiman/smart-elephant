@@ -194,13 +194,29 @@ export function SessionProvider({ children }: PropsWithChildren) {
     [state],
   );
 
+  const deleteAccount = useCallback(async (password: string) => {
+    await AuthService.deleteAccount(password);
+    httpClient.clearCache();
+    clearSelectedChildId();
+    clearGuestFlag();
+    setState(ANONYMOUS);
+  }, []);
+
+  // refresh() reads the latest state through a ref, so its identity stays the same and a screen can call it
+  // when it opens without starting a loop (every refresh changes the state)
+  const latestState = useRef(state);
+  useEffect(() => {
+    latestState.current = state;
+  }, [state]);
+
   const refresh = useCallback(async () => {
-    if (state.status === "ready" && state.guest) {
+    const current = latestState.current;
+    if (current.status === "ready" && current.guest) {
       applyGuest(await AuthService.guest(languageRef.current));
     } else {
       applyParent(await AuthService.me());
     }
-  }, [applyGuest, applyParent, state]);
+  }, [applyGuest, applyParent]);
 
   const value = useMemo<SessionContextValue>(() => {
     const mode: SessionMode =
@@ -229,10 +245,11 @@ export function SessionProvider({ children }: PropsWithChildren) {
       updateChild,
       addChild,
       removeChild,
+      deleteAccount,
       refresh,
       retry,
     };
-  }, [state, register, login, logout, playAsGuest, selectChild, updateChild, addChild, removeChild, refresh, retry]);
+  }, [state, register, login, logout, playAsGuest, selectChild, updateChild, addChild, removeChild, deleteAccount, refresh, retry]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
