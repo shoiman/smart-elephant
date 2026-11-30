@@ -9,6 +9,7 @@ import { AccountPage } from "../../pages/parent/AccountPage";
 import { ChildProfilePage } from "../../pages/parent/ChildProfilePage";
 import { PrivacyPage } from "../../pages/PrivacyPage";
 import { ProgressPage } from "../../pages/parent/ProgressPage";
+import { SaveStarsPage } from "../../pages/parent/SaveStarsPage";
 import { ParentZone } from "../../components/ParentGate/ParentZone";
 import { StarsPage } from "../../pages/StarsPage";
 import { WelcomePage } from "../../pages/WelcomePage";
@@ -59,8 +60,7 @@ export function AppRouter() {
             <Route path="progress" element={<ProgressPage />} />
           </Route>
           <Route path="account" element={<AccountPage />} />
-          {/* Temporary until the "save the stars" sheet (F9) exists */}
-          <Route path="save-stars" element={<Navigate replace to="/register" />} />
+          <Route path="save-stars" element={<SaveStarsPage />} />
           <Route path="children/new" element={<ChildProfilePage />} />
           <Route path="children/:childId" element={<ChildProfilePage />} />
         </Route>

@@ -7,8 +7,8 @@ interface DialogProps {
   /** Called by Escape and by a press on the dimmed background */
   readonly onClose: () => void;
   readonly children: ReactNode;
-  /** The buttons at the bottom; the first one gets the focus (the safe one: "Cancel") */
-  readonly actions: ReactNode;
+  /** The buttons at the bottom; the first one gets the focus (the safe one: "Cancel"). Left out: the content has its own */
+  readonly actions?: ReactNode;
 }
 
 const FOCUSABLE = 'button:not([aria-disabled="true"]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -24,7 +24,8 @@ export function Dialog({ title, onClose, children, actions }: DialogProps) {
 
   useEffect(() => {
     const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    actionsRef.current?.querySelector<HTMLElement>("button")?.focus();
+    const first = actionsRef.current?.querySelector<HTMLElement>("button") ?? dialogRef.current?.querySelector<HTMLElement>(FOCUSABLE);
+    first?.focus();
     return () => before?.focus();
   }, []);
 
@@ -63,9 +64,11 @@ export function Dialog({ title, onClose, children, actions }: DialogProps) {
           {title}
         </h2>
         <div className="dialog__body">{children}</div>
-        <div className="dialog__actions" ref={actionsRef}>
-          {actions}
-        </div>
+        {actions && (
+          <div className="dialog__actions" ref={actionsRef}>
+            {actions}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -56,3 +56,22 @@ export function clearGuestFlag(): void {
     // Nothing to clear
   }
 }
+
+const GUEST_CARD_KEY = "smart-elephant.guestCardHidden";
+
+/** Did the parent close the "save the stars" card during this visit? (sessionStorage: a new visit shows it again) */
+export function isGuestCardHidden(): boolean {
+  try {
+    return window.sessionStorage.getItem(GUEST_CARD_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function hideGuestCard(): void {
+  try {
+    window.sessionStorage.setItem(GUEST_CARD_KEY, "1");
+  } catch {
+    // The card comes back on the next page load: not worth more than that
+  }
+}

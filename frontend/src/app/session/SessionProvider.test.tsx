@@ -392,3 +392,20 @@ describe("удаление аккаунта и устойчивый refresh", ()
     expect(result.current.refresh).toBe(before);
   });
 });
+
+describe("гость входит в существующий аккаунт", () => {
+  it("флаг гостя на устройстве снят: звёзды гостя не переносятся, гость больше не восстанавливается", async () => {
+    window.localStorage.setItem("smart-elephant.guest", "1");
+    auth.me.mockRejectedValue(unauthorized());
+    auth.guest.mockResolvedValue(child(9, { guest: true, name: null, avatar: null }));
+    auth.login.mockResolvedValue(family(5));
+    const { result } = renderSession();
+    await waitFor(() => expect(result.current.mode).toBe("guest"));
+
+    await act(() => result.current.login({ email: "mom@example.com", password: "elephant123" }));
+
+    expect(result.current.mode).toBe("parent");
+    expect(result.current.currentChild?.id).toBe(5);
+    expect(window.localStorage.getItem("smart-elephant.guest")).toBeNull();
+  });
+});

@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  hideGuestCard,
+  isGuestCardHidden,
   clearGuestFlag,
   clearSelectedChildId,
   hasGuestFlag,
@@ -60,5 +62,31 @@ describe("deviceStorage", () => {
       setGuestFlag();
       clearGuestFlag();
     }).not.toThrow();
+  });
+});
+
+describe("карточка «Сохраните звёзды»", () => {
+  it("скрывается на время визита (sessionStorage), не навсегда (localStorage)", () => {
+    window.sessionStorage.clear();
+    expect(isGuestCardHidden()).toBe(false);
+
+    hideGuestCard();
+
+    expect(isGuestCardHidden()).toBe(true);
+    expect(window.localStorage.getItem("smart-elephant.guestCardHidden")).toBeNull();
+    window.sessionStorage.clear();
+    expect(isGuestCardHidden()).toBe(false);
+  });
+
+  it("заблокированное хранилище ничего не роняет", () => {
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new DOMException("blocked", "SecurityError");
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("blocked", "SecurityError");
+    });
+
+    expect(isGuestCardHidden()).toBe(false);
+    expect(() => hideGuestCard()).not.toThrow();
   });
 });

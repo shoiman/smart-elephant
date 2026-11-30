@@ -251,3 +251,12 @@ export function ChevronEndIcon({ className = "" }: IconProps) {
     </svg>
   );
 }
+
+/** A cross: close, hide */
+export function CloseIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" className={className} {...strokeProps} strokeWidth={2.4}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}

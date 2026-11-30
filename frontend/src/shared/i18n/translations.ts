@@ -126,6 +126,13 @@ export interface TranslationMessages {
   readonly "account.logout": string;
   readonly "session.soon": string;
   readonly "child.avatar.taken.aria": string;
+  readonly "guest.card.text": string;
+  readonly "guest.card.register": string;
+  readonly "guest.card.hide": string;
+  readonly "guest.sheet.title": string;
+  readonly "guest.sheet.body": string;
+  readonly "guest.sheet.register": string;
+  readonly "guest.sheet.continue": string;
   readonly "account.title": string;
   readonly "account.kids": string;
   readonly "account.kid.meta": string;
@@ -329,6 +336,13 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "account.logout": "יציאה",
     "session.soon": "בקרוב",
     "child.avatar.taken.aria": "{animal} — כבר נבחרה לילד אחר",
+    "guest.card.text": "הירשמו כדי שהכוכבים לא ילכו לאיבוד",
+    "guest.card.register": "הרשמה",
+    "guest.card.hide": "הסתרה",
+    "guest.sheet.title": "שמרו את הכוכבים",
+    "guest.sheet.body": "עכשיו משחקים בלי חשבון. הירשמו כדי שהכוכבים לא ילכו לאיבוד ולכל ילד יהיה פרופיל משלו.",
+    "guest.sheet.register": "הרשמה",
+    "guest.sheet.continue": "להמשיך בלי הרשמה",
     "account.title": "אזור אישי",
     "account.kids": "ילדים",
     "account.kid.meta": "רמה {stars} · כוכבים: {n}",
@@ -528,6 +542,13 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "account.logout": "Выйти",
     "session.soon": "Скоро",
     "child.avatar.taken.aria": "{animal} — уже выбран для другого ребёнка",
+    "guest.card.text": "Зарегистрируйтесь, чтобы звёзды не потерялись",
+    "guest.card.register": "Зарегистрироваться",
+    "guest.card.hide": "Скрыть",
+    "guest.sheet.title": "Сохраните звёзды",
+    "guest.sheet.body": "Сейчас игра идёт без аккаунта. Зарегистрируйтесь, чтобы звёзды не потерялись, а у каждого ребёнка был свой профиль.",
+    "guest.sheet.register": "Зарегистрироваться",
+    "guest.sheet.continue": "Продолжить без регистрации",
     "account.title": "Аккаунт",
     "account.kids": "Дети",
     "account.kid.meta": "Уровень {stars} · звёзд: {n}",
@@ -727,6 +748,13 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "account.logout": "Вийти",
     "session.soon": "Незабаром",
     "child.avatar.taken.aria": "{animal} — вже обрано для іншої дитини",
+    "guest.card.text": "Зареєструйтеся, щоб зірки не загубилися",
+    "guest.card.register": "Зареєструватися",
+    "guest.card.hide": "Сховати",
+    "guest.sheet.title": "Збережіть зірки",
+    "guest.sheet.body": "Зараз гра йде без акаунта. Зареєструйтеся, щоб зірки не загубилися, а в кожної дитини був свій профіль.",
+    "guest.sheet.register": "Зареєструватися",
+    "guest.sheet.continue": "Продовжити без реєстрації",
     "account.title": "Акаунт",
     "account.kids": "Діти",
     "account.kid.meta": "Рівень {stars} · зірок: {n}",

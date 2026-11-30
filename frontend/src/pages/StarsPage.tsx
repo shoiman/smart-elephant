@@ -13,7 +13,8 @@ import { useHostVoice } from "../modules/stars/useHostVoice";
 import { StarsService } from "../services/starsService";
 import type { StarsResponse } from "../services/api-types";
 import { AlbumIcon, LockIcon, PlayIcon, SpeakerIcon, StarIcon } from "../shared/icons/Icons";
-import { useCurrentChild } from "../app/session/useSession";
+import { useCurrentChild, useSession } from "../app/session/useSession";
+import { GuestSaveCard } from "../modules/guest/GuestSaveCard";
 import { useI18n } from "../shared/i18n";
 import type { TranslationKey } from "../shared/i18n/translations";
 import { usePageHeader } from "../shared/layout/PageHeaderContext";
@@ -38,6 +39,7 @@ function capitalize(text: string): string {
 export function StarsPage() {
   const { t, language } = useI18n();
   const childId = useCurrentChild().id;
+  const { mode } = useSession();
   const { say } = useHostVoice(language);
   usePageHeader({ title: t("stars.title") });
 
@@ -204,6 +206,9 @@ export function StarsPage() {
           {t("stars.playMore")}
         </Link>
       </div>
+
+      {/* A guest who has earned something gets the offer to save it (until the next visit if closed) */}
+      {mode === "guest" && (todayStars > 0 || stickers.length > 0) && <GuestSaveCard />}
     </section>
   );
 }
