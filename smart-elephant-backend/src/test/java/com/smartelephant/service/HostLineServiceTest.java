@@ -26,6 +26,16 @@ class HostLineServiceTest {
     }
 
     @Test
+    void whoIsPlayingLinesAreVoicedInEveryLanguageWithoutAnyCardWord() {
+        // The "Who is playing?" screen: the question and the invitation to make the first profile
+        assertThat(service.audioUrls(GameLanguage.HE, List.of()).keySet()).contains("מי משחק היום?", "בואו נכיר!");
+        assertThat(service.audioUrls(GameLanguage.RU, List.of()).keySet())
+                .contains("Кто сегодня играет?", "Давай познакомимся!");
+        assertThat(service.audioUrls(GameLanguage.UK, List.of()).keySet())
+                .contains("Хто сьогодні грає?", "Давай познайомимося!");
+    }
+
+    @Test
     void russianLinesUseCapitalAtTheStartAndLowerCaseInside() {
         Map<String, String> lines = service.audioUrls(GameLanguage.RU, List.of("корова", "лес"));
         assertThat(lines.keySet()).contains("Правильно! Корова!", "Или корова?", "Корова?",

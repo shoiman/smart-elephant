@@ -126,6 +126,16 @@ export interface TranslationMessages {
   readonly "account.logout": string;
   readonly "session.soon": string;
   readonly "child.avatar.taken.aria": string;
+  readonly "who.repeat": string;
+  readonly "who.add": string;
+  readonly "who.kid": string;
+  readonly "who.empty.voice": string;
+  readonly "who.empty.add": string;
+  readonly "who.empty.hint": string;
+  readonly "voice.whoPlays": string;
+  readonly "header.switch": string;
+  readonly "header.guest": string;
+  readonly "header.guest.label": string;
   readonly "child.title.new": string;
   readonly "child.title.edit": string;
   readonly "child.name.label": string;
@@ -306,6 +316,16 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "account.logout": "יציאה",
     "session.soon": "בקרוב",
     "child.avatar.taken.aria": "{animal} — כבר נבחרה לילד אחר",
+    "who.repeat": "להשמיע שוב",
+    "who.add": "הוספת ילד",
+    "who.kid": "{name} — {animal}",
+    "who.empty.voice": "בואו נכיר!",
+    "who.empty.add": "הוספת הילד הראשון",
+    "who.empty.hint": "קודם ייפתח אזור ההורים",
+    "voice.whoPlays": "מי משחק היום?",
+    "header.switch": "עכשיו משחק/ת {name}. החלפת שחקן",
+    "header.guest": "אורח",
+    "header.guest.label": "אורח. שמירת הכוכבים — להורים",
     "child.title.new": "פרופיל חדש",
     "child.title.edit": "פרופיל הילד",
     "child.name.label": "שם או כינוי",
@@ -482,6 +502,16 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "account.logout": "Выйти",
     "session.soon": "Скоро",
     "child.avatar.taken.aria": "{animal} — уже выбран для другого ребёнка",
+    "who.repeat": "Повторить вопрос",
+    "who.add": "Добавить ребёнка",
+    "who.kid": "{name} — {animal}",
+    "who.empty.voice": "Давай познакомимся!",
+    "who.empty.add": "Добавить первого ребёнка",
+    "who.empty.hint": "Сначала откроется зона для родителей",
+    "voice.whoPlays": "Кто сегодня играет?",
+    "header.switch": "Сейчас играет {name}. Сменить игрока",
+    "header.guest": "Гость",
+    "header.guest.label": "Гость. Сохранить звёзды — для родителей",
     "child.title.new": "Новый профиль",
     "child.title.edit": "Профиль ребёнка",
     "child.name.label": "Имя или прозвище",
@@ -658,6 +688,16 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "account.logout": "Вийти",
     "session.soon": "Незабаром",
     "child.avatar.taken.aria": "{animal} — вже обрано для іншої дитини",
+    "who.repeat": "Повторити питання",
+    "who.add": "Додати дитину",
+    "who.kid": "{name} — {animal}",
+    "who.empty.voice": "Давай познайомимося!",
+    "who.empty.add": "Додати першу дитину",
+    "who.empty.hint": "Спершу відкриється зона для батьків",
+    "voice.whoPlays": "Хто сьогодні грає?",
+    "header.switch": "Зараз грає {name}. Змінити гравця",
+    "header.guest": "Гість",
+    "header.guest.label": "Гість. Зберегти зірки — для батьків",
     "child.title.new": "Новий профіль",
     "child.title.edit": "Профіль дитини",
     "child.name.label": "Ім'я або прізвисько",

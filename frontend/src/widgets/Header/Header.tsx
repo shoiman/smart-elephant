@@ -4,6 +4,7 @@ import { ProgressDots } from "../../components/ProgressDots/ProgressDots";
 import { ArrowBackIcon } from "../../shared/icons/Icons";
 import { formatMessage, useI18n } from "../../shared/i18n";
 import { usePageHeaderState } from "../../shared/layout/PageHeaderContext";
+import { CurrentPlayer } from "./CurrentPlayer";
 import { LanguageSwitcher } from "../LanguageSwitcher/LanguageSwitcher";
 import "./Header.css";
 
@@ -56,6 +57,7 @@ export function Header() {
         <div className="app-header__side app-header__side--end">
           {/* The welcome screen shows the three languages itself */}
           {location.pathname !== "/welcome" && <LanguageSwitcher />}
+          <CurrentPlayer />
         </div>
       </div>
     </header>

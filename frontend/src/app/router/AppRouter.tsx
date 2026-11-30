@@ -57,6 +57,9 @@ export function AppRouter() {
           <Route element={<RequireChild />}>
             <Route path="progress" element={<ProgressPage />} />
           </Route>
+          {/* Temporary until the account screen (F8) and the "save the stars" sheet (F9) exist */}
+          <Route path="account" element={<Navigate replace to="/parent/progress" />} />
+          <Route path="save-stars" element={<Navigate replace to="/register" />} />
           <Route path="children/new" element={<ChildProfilePage />} />
           <Route path="children/:childId" element={<ChildProfilePage />} />
         </Route>

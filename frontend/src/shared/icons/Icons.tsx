@@ -213,3 +213,12 @@ export function TrashIcon({ className = "" }: IconProps) {
     </svg>
   );
 }
+
+/** A plus: add */
+export function PlusIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" className={className} {...strokeProps} strokeWidth={2.4}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}

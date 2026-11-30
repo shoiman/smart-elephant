@@ -1,0 +1,38 @@
+.player {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-pill);
+  color: var(--color-text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.player:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 0;
+}
+
+/* The name is for wide screens; on a phone the avatar alone fits next to the language button */
+.player__name {
+  display: none;
+  max-width: 140px;
+  overflow: hidden;
+  font-family: var(--font-heading);
+  font-size: 1.125rem;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The guest: a dashed silhouette instead of a portrait */
+.player__guest .avatar__circle {
+  border: 2px dashed #a9b8a5;
+  box-shadow: none;
+}
+
+@media (min-width: 900px) {
+  .player__name {
+    display: inline;
+  }
+}
