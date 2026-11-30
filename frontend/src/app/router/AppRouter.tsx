@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { HomePage } from "../../pages/HomePage";
@@ -13,6 +14,14 @@ import { WhoPage } from "../../pages/WhoPage";
 import { MainLayout } from "../layouts/MainLayout";
 import { RequireChild } from "../session/RequireChild";
 
+/**
+ * Visual check page for the avatar components. The condition is a build-time constant, so the page and
+ * its pictures are not part of the production bundle.
+ */
+const AvatarsDevPage = import.meta.env.DEV
+  ? lazy(() => import("../../pages/dev/AvatarsDevPage"))
+  : null;
+
 export function AppRouter() {
   return (
     <Routes>
@@ -24,6 +33,16 @@ export function AppRouter() {
           <Route path="stars" element={<StarsPage />} />
         </Route>
         <Route path="animals" element={<AnimalsPage />} />
+        {AvatarsDevPage && (
+          <Route
+            element={
+              <Suspense fallback={null}>
+                <AvatarsDevPage />
+              </Suspense>
+            }
+            path="dev/avatars"
+          />
+        )}
 
         {/* Without a child */}
         <Route path="welcome" element={<WelcomePage />} />

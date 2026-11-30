@@ -141,6 +141,7 @@ export interface TranslationMessages {
   readonly "account.logout": string;
   readonly "session.soon": string;
   readonly "session.profileSoon": string;
+  readonly "child.avatar.taken.aria": string;
 }
 
 export type TranslationKey = keyof TranslationMessages;
@@ -286,6 +287,7 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "account.logout": "יציאה",
     "session.soon": "בקרוב",
     "session.profileSoon": "יצירת פרופיל — בקרוב",
+    "child.avatar.taken.aria": "{animal} — כבר נבחרה לילד אחר",
   },
   ru: {
     "app.name": "Умный слон",
@@ -427,6 +429,7 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "account.logout": "Выйти",
     "session.soon": "Скоро",
     "session.profileSoon": "Создание профиля — скоро",
+    "child.avatar.taken.aria": "{animal} — уже выбран для другого ребёнка",
   },
   uk: {
     "app.name": "Розумний слон",
@@ -568,5 +571,6 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "account.logout": "Вийти",
     "session.soon": "Незабаром",
     "session.profileSoon": "Створення профілю — незабаром",
+    "child.avatar.taken.aria": "{animal} — вже обрано для іншої дитини",
   },
 };

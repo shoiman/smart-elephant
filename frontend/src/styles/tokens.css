@@ -85,4 +85,22 @@
 
   /* Minimum tap target for the child */
   --tap-kid: 64px;
+
+  /* Avatars - circle colours, one per avatar */
+  --avatar-fox: #bfe3d0;
+  --avatar-wolf: #f7e08a;
+  --avatar-chipmunk: #b9dcf2;
+  --avatar-bear: #d8cbef;
+  --avatar-snail: #f5c2cf;
+  --avatar-panda: #dceba0;
+  --avatar-cockatoo: #f4b8a8;
+  --avatar-rhino: #f8d9a8;
+  --avatar-camel: #a9d8d6;
+  --avatar-monkey: #c8e3b5;
+  --avatar-hedgehog: #c9d3f5;
+  --avatar-owl: #ebc6e6;
+
+  --avatar-size-s: 48px;   /* header, current player */
+  --avatar-size-m: 88px;   /* picker in the profile form */
+  --avatar-size-l: clamp(120px, 28vw, 168px); /* "Who is playing?" */
 }

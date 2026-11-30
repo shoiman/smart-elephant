@@ -1,0 +1,125 @@
+/* Avatar: an animal portrait on a circle of its own colour (tokens --avatar-<id>, sizes --avatar-size-*) */
+
+.avatar {
+  --avatar-size: var(--avatar-size-m);
+  --avatar-ring: 4px;
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+}
+
+.avatar--s {
+  --avatar-size: var(--avatar-size-s);
+  --avatar-ring: 3px;
+}
+
+.avatar--l {
+  --avatar-size: var(--avatar-size-l);
+}
+
+.avatar__circle {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: var(--avatar-ring) solid #fff;
+  border-radius: 50%;
+  background: var(--color-sage-light);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    border-color var(--duration-fast) ease;
+}
+
+.avatar__circle--fox { background: var(--avatar-fox); }
+.avatar__circle--wolf { background: var(--avatar-wolf); }
+.avatar__circle--chipmunk { background: var(--avatar-chipmunk); }
+.avatar__circle--bear { background: var(--avatar-bear); }
+.avatar__circle--snail { background: var(--avatar-snail); }
+.avatar__circle--panda { background: var(--avatar-panda); }
+.avatar__circle--cockatoo { background: var(--avatar-cockatoo); }
+.avatar__circle--rhino { background: var(--avatar-rhino); }
+.avatar__circle--camel { background: var(--avatar-camel); }
+.avatar__circle--monkey { background: var(--avatar-monkey); }
+.avatar__circle--hedgehog { background: var(--avatar-hedgehog); }
+.avatar__circle--owl { background: var(--avatar-owl); }
+
+/* The portrait fills 88% of the circle and sits on its bottom edge: ears and crests are not cut off */
+.avatar__img {
+  position: absolute;
+  bottom: 0;
+  left: 6%;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  user-select: none;
+}
+
+.avatar__guest {
+  position: absolute;
+  inset: 22%;
+  width: 56%;
+  height: 56%;
+  color: var(--color-text-muted);
+}
+
+.avatar--selected .avatar__circle {
+  border-color: var(--color-primary);
+}
+
+/* Logical corner: bottom-right in LTR, bottom-left in RTL */
+.avatar__check {
+  position: absolute;
+  inset-block-end: -2px;
+  inset-inline-end: -2px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  box-sizing: border-box;
+}
+
+.avatar--s .avatar__check {
+  width: 18px;
+  height: 18px;
+  border-width: 1.5px;
+}
+
+.avatar__check-icon {
+  width: 60%;
+  height: 60%;
+}
+
+.avatar--taken .avatar__circle {
+  opacity: 0.35;
+  filter: grayscale(0.6);
+}
+
+/* A short jump while a button, radio or link holding the avatar is pressed; a taken one does not react */
+:is(button, a, [role="radio"]):not([aria-disabled="true"]):active .avatar__circle {
+  transform: translateY(-6px) scale(1.04);
+}
+
+/* Tap area of an interactive avatar: at least 64px even when the avatar itself is 48px */
+.avatar-hit {
+  display: inline-grid;
+  place-items: center;
+  min-width: 64px;
+  min-height: 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar__circle {
+    transition: none;
+  }
+
+  :is(button, a, [role="radio"]):not([aria-disabled="true"]):active .avatar__circle {
+    transform: none;
+  }
+}

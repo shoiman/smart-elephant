@@ -1,0 +1,49 @@
+/* Avatar grid: 4 columns x 3 rows on a phone, 6 x 2 from tablet width; no horizontal scroll from 320px */
+
+.avatar-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 84px));
+  gap: 10px;
+  justify-content: center;
+  width: 100%;
+}
+
+.avatar-picker__item {
+  display: grid;
+  place-items: center;
+  /* The cell is the tap area: at least 84px wide where there is room, never wider than the column */
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.avatar-picker__item[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* The avatar is 68px in a 84px cell (81%), and shrinks with the cell on a 320px screen */
+.avatar-picker__item .avatar {
+  width: 81%;
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.avatar-picker__item:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .avatar-picker {
+    grid-template-columns: repeat(6, minmax(0, 104px));
+  }
+
+  /* 88px in a 104px cell (85%) */
+  .avatar-picker__item .avatar {
+    width: 85%;
+  }
+}
