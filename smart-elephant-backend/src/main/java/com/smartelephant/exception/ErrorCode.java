@@ -35,7 +35,7 @@ public enum ErrorCode {
     NAME_TOO_LONG(HttpStatus.BAD_REQUEST),
     /** Child profile: month without a year, a year in the future or before 2000, month outside 1-12 */
     INVALID_BIRTH_DATE(HttpStatus.BAD_REQUEST),
-    /** Child profile: the family already has the maximum number of children */
+    /** Child profile: the family already has the maximum number of children (6) */
     TOO_MANY_CHILDREN(HttpStatus.CONFLICT),
 
     /** Child settings: language is not one of he / ru / uk / en */

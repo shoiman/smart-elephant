@@ -22,4 +22,6 @@ public class ChildResponse {
     private String answerLevel;
     private boolean guest;
     private LocalDateTime createdAt;
+    /** Finished games of this child: one star each, the same count as on the "My stars" screen */
+    private long stars;
 }

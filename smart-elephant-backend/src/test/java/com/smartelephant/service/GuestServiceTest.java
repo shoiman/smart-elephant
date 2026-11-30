@@ -4,6 +4,8 @@ import com.smartelephant.model.dto.ChildResponse;
 import com.smartelephant.model.entity.Child;
 import com.smartelephant.model.entity.Parent;
 import com.smartelephant.repository.ChildRepository;
+import com.smartelephant.repository.GameSessionRepository;
+import com.smartelephant.repository.ParentRepository;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;
@@ -20,7 +22,10 @@ class GuestServiceTest {
 
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-11T10:00:00Z"), ZoneOffset.UTC);
     private final ChildRepository childRepository = mock(ChildRepository.class);
-    private final GuestService service = new GuestService(childRepository, clock);
+    private final GameSessionRepository gameSessionRepository = mock(GameSessionRepository.class);
+    private final ChildService childService =
+            new ChildService(childRepository, mock(ParentRepository.class), gameSessionRepository, clock);
+    private final GuestService service = new GuestService(childRepository, childService, clock);
 
     @Test
     void firstCallCreatesAGuestInThePickedLanguage() {

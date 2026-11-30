@@ -2,9 +2,13 @@ package com.smartelephant.service;
 
 import com.smartelephant.exception.ApiException;
 import com.smartelephant.exception.ErrorCode;
+import com.smartelephant.model.dto.MeResponse;
 import com.smartelephant.model.dto.RegisterRequest;
+import com.smartelephant.model.entity.Child;
 import com.smartelephant.model.entity.Parent;
+import com.smartelephant.model.enums.Avatar;
 import com.smartelephant.repository.ChildRepository;
+import com.smartelephant.repository.GameSessionRepository;
 import com.smartelephant.repository.ParentRepository;
 import com.smartelephant.security.LoginAttemptLimiter;
 import org.junit.jupiter.api.Test;
@@ -17,6 +21,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -33,8 +38,32 @@ class AuthServiceTest {
     private final PasswordEncoder encoder = new BCryptPasswordEncoder(4);
     private final ParentRepository parentRepository = mock(ParentRepository.class);
     private final ChildRepository childRepository = mock(ChildRepository.class);
+    private final GameSessionRepository gameSessionRepository = mock(GameSessionRepository.class);
+    private final ChildService childService =
+            new ChildService(childRepository, parentRepository, gameSessionRepository, clock);
     private final AuthService service = new AuthService(
-            parentRepository, childRepository, encoder, clock, new LoginAttemptLimiter(clock), "2026-11");
+            parentRepository, childService, encoder, clock, new LoginAttemptLimiter(clock), "2026-11");
+
+    @Test
+    void meListsTheFamilyWithTheStarsOfEveryChild() {
+        Parent parent = Parent.builder().id(7L).email("mom@example.com").build();
+        when(parentRepository.findById(7L)).thenReturn(Optional.of(parent));
+        Child masha = Child.builder().id(1L).name("Маша").avatar(Avatar.FOX).language("ru").build();
+        Child petya = Child.builder().id(2L).name("Петя").avatar(Avatar.BEAR).language("ru").build();
+        when(childRepository.findByParentIdOrderByCreatedAtAsc(7L)).thenReturn(List.of(masha, petya));
+        GameSessionRepository.ChildGameCount mashaGames = mock(GameSessionRepository.ChildGameCount.class);
+        when(mashaGames.getChildId()).thenReturn(1L);
+        when(mashaGames.getGames()).thenReturn(4L);
+        when(gameSessionRepository.countCompletedByChildIds(List.of(1L, 2L))).thenReturn(List.of(mashaGames));
+
+        MeResponse me = service.me(7L);
+
+        assertThat(me.email()).isEqualTo("mom@example.com");
+        assertThat(me.children()).extracting("name", "stars").containsExactly(
+                org.assertj.core.groups.Tuple.tuple("Маша", 4L), org.assertj.core.groups.Tuple.tuple("Петя", 0L));
+        // One grouped query for the whole family, not one per child
+        verify(gameSessionRepository, times(1)).countCompletedByChildIds(any());
+    }
 
     @Test
     void registerStoresALowerCasedEmailAHashAndTheConsent() {

@@ -11,6 +11,7 @@ import com.smartelephant.model.entity.Parent;
 import com.smartelephant.model.enums.AnswerLevel;
 import com.smartelephant.model.enums.Avatar;
 import com.smartelephant.repository.ChildRepository;
+import com.smartelephant.repository.GameSessionRepository;
 import com.smartelephant.repository.ParentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -37,7 +39,8 @@ class ChildServiceTest {
     private final Clock clock = Clock.fixed(Instant.parse("2026-11-26T10:00:00Z"), ZoneOffset.UTC);
     private final ChildRepository childRepository = mock(ChildRepository.class);
     private final ParentRepository parentRepository = mock(ParentRepository.class);
-    private final ChildService service = new ChildService(childRepository, parentRepository, clock);
+    private final GameSessionRepository gameSessionRepository = mock(GameSessionRepository.class);
+    private final ChildService service = new ChildService(childRepository, parentRepository, gameSessionRepository, clock);
 
     @BeforeEach
     void setUp() {
@@ -122,10 +125,90 @@ class ChildServiceTest {
     }
 
     @Test
-    void tenChildrenIsTheLimit() {
-        when(childRepository.countByParentId(PARENT)).thenReturn(10L);
+    void sixChildrenIsTheLimit() {
+        when(childRepository.countByParentId(PARENT)).thenReturn(6L);
 
         assertCode(() -> service.createChild(PARENT, null, form("Маша", "fox", null, null, "ru")), ErrorCode.TOO_MANY_CHILDREN);
+    }
+
+    @Test
+    void theSixthChildIsStillAllowed() {
+        when(childRepository.countByParentId(PARENT)).thenReturn(5L);
+
+        assertThatCode(() -> service.createChild(PARENT, null, form("Маша", "fox", null, null, "ru")))
+                .doesNotThrowAnyException();
+    }
+
+    // ---- stars ----
+
+    @Test
+    void familyListCarriesTheFinishedGamesOfEveryChildFromOneQuery() {
+        Child masha = Child.builder().id(1L).name("Маша").avatar(Avatar.FOX).language("ru").build();
+        Child petya = Child.builder().id(2L).name("Петя").avatar(Avatar.BEAR).language("ru").build();
+        Child olya = Child.builder().id(3L).name("Оля").avatar(Avatar.OWL).language("ru").build();
+        when(childRepository.findByParentIdOrderByCreatedAtAsc(PARENT)).thenReturn(List.of(masha, petya, olya));
+        // Petya has no finished games: the grouped query has no row for him
+        when(gameSessionRepository.countCompletedByChildIds(List.of(1L, 2L, 3L)))
+                .thenReturn(List.of(gameCount(1L, 7), gameCount(3L, 2)));
+
+        List<ChildResponse> children = service.listChildren(PARENT);
+
+        assertThat(children).extracting(ChildResponse::getName).containsExactly("Маша", "Петя", "Оля");
+        assertThat(children).extracting(ChildResponse::getStars).containsExactly(7L, 0L, 2L);
+        verify(gameSessionRepository, times(1)).countCompletedByChildIds(any());
+        verify(gameSessionRepository, never()).countCompletedGames(any());
+    }
+
+    @Test
+    void emptyFamilyAsksNothing() {
+        when(childRepository.findByParentIdOrderByCreatedAtAsc(PARENT)).thenReturn(List.of());
+
+        assertThat(service.listChildren(PARENT)).isEmpty();
+        verifyNoInteractions(gameSessionRepository);
+    }
+
+    @Test
+    void editedChildKeepsItsStars() {
+        when(childRepository.findByIdAndParentId(MASHA, PARENT)).thenReturn(Optional.of(ownChild()));
+        when(gameSessionRepository.countCompletedGames(MASHA)).thenReturn(5L);
+
+        assertThat(service.updateChild(PARENT, MASHA, form("Маруся", "fox", null, null, null)).getStars()).isEqualTo(5L);
+    }
+
+    @Test
+    void guestBecomingAProfileBringsItsStars() {
+        Child guest = Child.builder().id(9L).guest(true).language("he").build();
+        when(childRepository.findById(9L)).thenReturn(Optional.of(guest));
+        when(gameSessionRepository.countCompletedGames(9L)).thenReturn(3L);
+
+        ChildResponse created = service.createChild(PARENT, 9L, form("Маша", "fox", null, null, "ru"));
+
+        assertThat(created.getId()).isEqualTo(9L);
+        assertThat(created.getStars()).isEqualTo(3L);
+    }
+
+    @Test
+    void settingsAnswerCarriesStarsToo() {
+        Child masha = ownChild();
+        when(gameSessionRepository.countCompletedGames(MASHA)).thenReturn(4L);
+
+        ChildResponse updated = service.updateSettings(masha, new ChildSettingsRequest("ru", null));
+
+        assertThat(updated.getStars()).isEqualTo(4L);
+    }
+
+    private static GameSessionRepository.ChildGameCount gameCount(Long childId, long games) {
+        return new GameSessionRepository.ChildGameCount() {
+            @Override
+            public Long getChildId() {
+                return childId;
+            }
+
+            @Override
+            public long getGames() {
+                return games;
+            }
+        };
     }
 
     @Test

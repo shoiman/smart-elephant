@@ -5,7 +5,6 @@ import com.smartelephant.exception.ErrorCode;
 import com.smartelephant.model.dto.MeResponse;
 import com.smartelephant.model.dto.RegisterRequest;
 import com.smartelephant.model.entity.Parent;
-import com.smartelephant.repository.ChildRepository;
 import com.smartelephant.repository.ParentRepository;
 import com.smartelephant.security.LoginAttemptLimiter;
 import lombok.extern.slf4j.Slf4j;
@@ -39,7 +38,7 @@ public class AuthService {
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
     private final ParentRepository parentRepository;
-    private final ChildRepository childRepository;
+    private final ChildService childService;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
     private final LoginAttemptLimiter loginAttemptLimiter;
@@ -48,13 +47,13 @@ public class AuthService {
     private final String dummyHash;
 
     public AuthService(ParentRepository parentRepository,
-                       ChildRepository childRepository,
+                       ChildService childService,
                        PasswordEncoder passwordEncoder,
                        Clock clock,
                        LoginAttemptLimiter loginAttemptLimiter,
                        @Value("${app.privacy-policy-version}") String privacyPolicyVersion) {
         this.parentRepository = parentRepository;
-        this.childRepository = childRepository;
+        this.childService = childService;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
         this.loginAttemptLimiter = loginAttemptLimiter;
@@ -138,11 +137,7 @@ public class AuthService {
     public MeResponse me(long parentId) {
         Parent parent = parentRepository.findById(parentId)
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_LOGGED_IN, "Account not found: " + parentId));
-        return new MeResponse(
-                parent.getEmail(),
-                childRepository.findByParentIdOrderByCreatedAtAsc(parentId).stream()
-                        .map(ChildService::toResponse)
-                        .toList());
+        return new MeResponse(parent.getEmail(), childService.listChildren(parentId));
     }
 
     /** " Nata@Mail.com " -> "nata@mail.com": the same account however it is typed */

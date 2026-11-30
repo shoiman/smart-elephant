@@ -29,6 +29,7 @@ public class GuestService {
     public static final Duration GUEST_LIFETIME = Duration.ofHours(24);
 
     private final ChildRepository childRepository;
+    private final ChildService childService;
     private final Clock clock;
 
     /**
@@ -49,7 +50,7 @@ public class GuestService {
                     .build());
             log.info("Guest created: id={}", guest.getId());
         }
-        return ChildService.toResponse(guest);
+        return childService.toResponse(guest);
     }
 
     /** Every hour: removes guests older than 24 hours together with their games and stars. */

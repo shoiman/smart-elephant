@@ -11,6 +11,7 @@ import com.smartelephant.model.entity.Child;
 import com.smartelephant.model.enums.AnswerLevel;
 import com.smartelephant.model.enums.Avatar;
 import com.smartelephant.repository.ChildRepository;
+import com.smartelephant.repository.GameSessionRepository;
 import com.smartelephant.repository.ParentRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -23,7 +24,10 @@ import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * Child profiles of the logged-in parent: list, create, edit, delete (the form is behind ParentGate).
@@ -35,22 +39,45 @@ import java.util.Optional;
 @Slf4j
 public class ChildService {
 
-    /** Protection from junk; "Who is playing?" is designed for up to ~5 */
-    static final int MAX_CHILDREN = 10;
+    /** "Who is playing?" is designed for up to 6 children; also a protection from junk */
+    static final int MAX_CHILDREN = 6;
     static final int MAX_NAME_LENGTH = 30;
     /** Same lower bound as the CHECK constraint on children.birth_year */
     static final int MIN_BIRTH_YEAR = 2000;
 
     private final ChildRepository childRepository;
     private final ParentRepository parentRepository;
+    private final GameSessionRepository gameSessionRepository;
     private final Clock clock;
 
     /** The family's children, oldest first */
     @Transactional(readOnly = true)
     public List<ChildResponse> listChildren(long parentId) {
-        return childRepository.findByParentIdOrderByCreatedAtAsc(parentId).stream()
-                .map(ChildService::toResponse)
+        return toResponses(childRepository.findByParentIdOrderByCreatedAtAsc(parentId));
+    }
+
+    /**
+     * The profiles with their stars. The stars of all the children come from one grouped query,
+     * not one query per child.
+     */
+    @Transactional(readOnly = true)
+    public List<ChildResponse> toResponses(List<Child> children) {
+        if (children.isEmpty()) {
+            return List.of();
+        }
+        Map<Long, Long> starsByChild = gameSessionRepository
+                .countCompletedByChildIds(children.stream().map(Child::getId).toList()).stream()
+                .collect(Collectors.toMap(GameSessionRepository.ChildGameCount::getChildId,
+                        GameSessionRepository.ChildGameCount::getGames, Long::sum, java.util.HashMap::new));
+        return children.stream()
+                .map(child -> toResponse(child, starsByChild.getOrDefault(child.getId(), 0L)))
                 .toList();
+    }
+
+    /** One profile with its stars (one count query); for a whole family use {@link #toResponses} */
+    @Transactional(readOnly = true)
+    public ChildResponse toResponse(Child child) {
+        return toResponse(child, gameSessionRepository.countCompletedGames(child.getId()));
     }
 
     /**
@@ -138,7 +165,7 @@ public class ChildService {
         }
     }
 
-    public static ChildResponse toResponse(Child child) {
+    private static ChildResponse toResponse(Child child, long stars) {
         return ChildResponse.builder()
                 .id(child.getId())
                 .name(child.getName())
@@ -149,6 +176,7 @@ public class ChildService {
                 .answerLevel(child.getAnswerLevel().getCode())
                 .guest(child.isGuest())
                 .createdAt(child.getCreatedAt())
+                .stars(stars)
                 .build();
     }
 

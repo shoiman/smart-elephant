@@ -74,7 +74,7 @@ public class ChildController {
     @GetMapping("/{id}")
     public ResponseEntity<ChildResponse> getChild(@PathVariable Long id) {
         log.info("GET /children/{}", id);
-        return ResponseEntity.ok(ChildService.toResponse(childAccess.requireChild(id)));
+        return ResponseEntity.ok(childService.toResponse(childAccess.requireChild(id)));
     }
 
     /**
