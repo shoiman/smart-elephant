@@ -86,7 +86,7 @@ describe("useChildLanguage", () => {
     act(() => result.current.menu.changeLanguage("he"));
 
     await waitFor(() => expect(result.current.screen).toBe("ru"));
-    expect(result.current.menu.error).toBe(translations.ru["errors.NETWORK"]);
+    expect(result.current.menu.error).toBe(translations.ru["common.network"]);
   });
 
   it("тот же язык ничего не отправляет", () => {

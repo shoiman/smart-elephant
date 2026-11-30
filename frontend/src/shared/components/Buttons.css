@@ -1,0 +1,101 @@
+.pbtn,
+.sbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 100%;
+  border-radius: 20px;
+  font-family: var(--font-heading);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) ease,
+    transform var(--duration-fast) var(--ease-out),
+    opacity var(--duration-fast) ease;
+}
+
+.pbtn {
+  min-height: 60px;
+  padding: 0 var(--space-6);
+  border: 0;
+  background: var(--color-primary);
+  box-shadow: var(--shadow-primary);
+  color: var(--color-on-primary, #fff);
+  font-size: 1.1875rem;
+  font-weight: 800;
+}
+
+.pbtn--lg {
+  min-height: 64px;
+}
+
+.pbtn:hover:not(.pbtn--inactive) {
+  background: var(--color-green-hover);
+}
+
+.pbtn:active:not(.pbtn--inactive) {
+  background: var(--color-green-pressed);
+  transform: translateY(1px);
+}
+
+/* Waiting or switched off: not clickable, but it keeps the place and the focus */
+.pbtn--inactive {
+  cursor: default;
+}
+
+.pbtn[aria-busy="true"] {
+  opacity: 0.75;
+}
+
+.pbtn[aria-disabled="true"]:not([aria-busy="true"]) {
+  opacity: 0.45;
+}
+
+.pbtn__spinner {
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255, 255, 255, 0.45);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: pbtn-spin 0.8s linear infinite;
+}
+
+@keyframes pbtn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.sbtn {
+  min-height: 56px;
+  padding: 0 var(--space-6);
+  border: 2px solid var(--color-field-border);
+  background: var(--color-surface);
+  color: var(--color-focus);
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+.sbtn:hover {
+  background: var(--color-sage-light);
+}
+
+.pbtn:focus-visible,
+.sbtn:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/* A spinner that turns forever is motion too: a still ring says the same */
+@media (prefers-reduced-motion: reduce) {
+  .pbtn__spinner {
+    animation: none;
+  }
+
+  .pbtn,
+  .sbtn {
+    transition: none;
+  }
+}

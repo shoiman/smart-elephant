@@ -7,29 +7,43 @@ import type { TranslationKey } from '../shared/i18n/translations';
 import type { ApiErrorCode } from './api-types';
 import { HttpClientError, NetworkError } from './http-client';
 
-/** Every known code has a text in he, ru and uk: the compiler checks that none is forgotten */
+/**
+ * The text key of every code the backend can send. The keys are the designer's
+ * (docs/for-designer/AUTH_TEXTS_DRAFT.md); the compiler checks that no code is forgotten.
+ */
 const ERROR_KEYS: Readonly<Record<ApiErrorCode, TranslationKey>> = {
-  INVALID_EMAIL: 'errors.INVALID_EMAIL',
-  PASSWORD_TOO_SHORT: 'errors.PASSWORD_TOO_SHORT',
-  PASSWORD_TOO_LONG: 'errors.PASSWORD_TOO_LONG',
-  CONSENT_REQUIRED: 'errors.CONSENT_REQUIRED',
-  EMAIL_TAKEN: 'errors.EMAIL_TAKEN',
-  INVALID_CREDENTIALS: 'errors.INVALID_CREDENTIALS',
+  INVALID_EMAIL: 'auth.email.invalid',
+  PASSWORD_TOO_SHORT: 'auth.password.tooShort',
+  PASSWORD_TOO_LONG: 'auth.password.tooLong',
+  CONSENT_REQUIRED: 'auth.consent.required',
+  EMAIL_TAKEN: 'auth.email.taken',
+  INVALID_CREDENTIALS: 'auth.login.invalid',
+  TOO_MANY_ATTEMPTS: 'auth.login.tooManyAttempts',
+  WRONG_PASSWORD: 'account.password.invalid',
+  NAME_REQUIRED: 'child.name.required',
+  NAME_TOO_LONG: 'child.name.tooLong',
+  INVALID_AVATAR: 'child.avatar.taken',
+  AVATAR_TAKEN: 'child.avatar.taken',
+  INVALID_BIRTH_DATE: 'child.birth.invalid',
+  TOO_MANY_CHILDREN: 'child.limit',
+  // The designer has no text for these (nobody sees them in normal use): our own short ones
   NOT_LOGGED_IN: 'errors.NOT_LOGGED_IN',
-  TOO_MANY_ATTEMPTS: 'errors.TOO_MANY_ATTEMPTS',
-  WRONG_PASSWORD: 'errors.WRONG_PASSWORD',
-  NAME_REQUIRED: 'errors.NAME_REQUIRED',
-  NAME_TOO_LONG: 'errors.NAME_TOO_LONG',
-  INVALID_AVATAR: 'errors.INVALID_AVATAR',
-  AVATAR_TAKEN: 'errors.AVATAR_TAKEN',
-  INVALID_BIRTH_DATE: 'errors.INVALID_BIRTH_DATE',
-  TOO_MANY_CHILDREN: 'errors.TOO_MANY_CHILDREN',
   INVALID_LANGUAGE: 'errors.INVALID_LANGUAGE',
   INVALID_ANSWER_LEVEL: 'errors.INVALID_ANSWER_LEVEL',
 };
 
-function isKnownCode(code: string): code is ApiErrorCode {
+export function isKnownErrorCode(code: string): code is ApiErrorCode {
   return Object.hasOwn(ERROR_KEYS, code);
+}
+
+/** The text key for a backend error code */
+export function errorMessageKey(code: ApiErrorCode): TranslationKey {
+  return ERROR_KEYS[code];
+}
+
+/** True when the request did not reach a working server: no connection, a timeout or a 5xx answer */
+export function isConnectionProblem(error: unknown): boolean {
+  return error instanceof NetworkError || (error instanceof HttpClientError && error.status >= 500);
 }
 
 /**
@@ -37,11 +51,11 @@ function isKnownCode(code: string): code is ApiErrorCode {
  * @param t     the `t` function of useI18n()
  */
 export function errorMessage(error: unknown, t: (key: TranslationKey) => string): string {
-  if (error instanceof NetworkError) {
-    return t('errors.NETWORK');
+  if (isConnectionProblem(error)) {
+    return t('common.network');
   }
-  if (error instanceof HttpClientError && error.code !== undefined && isKnownCode(error.code)) {
-    return t(ERROR_KEYS[error.code]);
+  if (error instanceof HttpClientError && error.code !== undefined && isKnownErrorCode(error.code)) {
+    return t(errorMessageKey(error.code));
   }
   return t('errors.UNKNOWN');
 }

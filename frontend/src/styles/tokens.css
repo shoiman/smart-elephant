@@ -12,7 +12,7 @@
   --color-green-hover: #3a765e;
   --color-green-pressed: #326651;
   --color-ink: #173e3c;
-  --color-ink-muted: #82958a;
+  --color-ink-muted: #5c6f64; /* was #82958a: too pale on white (contrast), as asked by the designer */
   --color-apricot-light: #f8e7c9;
   --color-gold: #f6b94a;
   --color-border: #e9e9de;
@@ -27,6 +27,11 @@
   --color-success-bg: var(--color-sage-soft);
   --color-error: #b5654f;
   --color-error-bg: #fbe9e3;
+  --color-error-text: #a2523d;    /* error text on white and on --color-error-bg */
+  --color-field-border: #d9dccf;
+  --color-skeleton: #e4ebdc;      /* loading placeholders: still, no pulsing */
+  --color-text-soft: #3f5249;
+  --color-backdrop: rgba(23, 62, 60, 0.45);
   --color-focus: #2f6f57;
 
   /* Typography — Nunito has no Hebrew glyphs, Rubik covers he/ru/uk */

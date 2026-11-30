@@ -3,9 +3,10 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import { HomePage } from "../../pages/HomePage";
 import { AnimalsPage } from "../../pages/AnimalsPage";
-import { ComingSoonPage } from "../../pages/ComingSoonPage";
+import { LoginPage, RegisterPage } from "../../pages/AuthPages";
 import { GamesPage } from "../../pages/GamesPage";
 import { NewChildStubPage } from "../../pages/parent/NewChildStubPage";
+import { PrivacyPage } from "../../pages/PrivacyPage";
 import { ProgressPage } from "../../pages/parent/ProgressPage";
 import { ParentZone } from "../../components/ParentGate/ParentZone";
 import { StarsPage } from "../../pages/StarsPage";
@@ -46,8 +47,9 @@ export function AppRouter() {
 
         {/* Without a child */}
         <Route path="welcome" element={<WelcomePage />} />
-        <Route path="login" element={<ComingSoonPage />} />
-        <Route path="register" element={<ComingSoonPage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
         <Route path="who" element={<WhoPage />} />
 
         {/* Parents' zone: every page behind the hold-to-unlock gate */}

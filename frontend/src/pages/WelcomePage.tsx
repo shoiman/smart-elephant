@@ -4,17 +4,23 @@ import { Link, Navigate } from "react-router-dom";
 import Host from "../components/Host/Host";
 import { resolveStartRoute } from "../app/session/resolveStartRoute";
 import { useSession } from "../app/session/useSession";
+import { errorMessage } from "../services/errorMessage";
+import { PrimaryButton, SecondaryButton } from "../shared/components/Buttons";
+import { ErrorBanner } from "../shared/components/ErrorBanner";
 import { useI18n } from "../shared/i18n";
+import { PlayIcon } from "../shared/icons/Icons";
+import { LanguageSegments } from "../widgets/LanguageSegments/LanguageSegments";
 import "./WelcomePage.css";
 
 /**
- * Temporary welcome screen (the designed one comes later): "Play now" starts a guest game,
- * registration and login are links to their screens.
+ * First screen of a visitor without an account: language, "Play now" (a guest game, no registration),
+ * registration and login. On a phone one centred column; on a wide screen the elephant stands on the left.
  */
 export function WelcomePage() {
   const { t, language } = useI18n();
   const session = useSession();
-  const [status, setStatus] = useState<"idle" | "starting" | "error">("idle");
+  const [starting, setStarting] = useState(false);
+  const [failure, setFailure] = useState<unknown>(null);
 
   if (session.mode === "loading" || session.mode === "error") return null;
   // Someone already known has no business here; "Play now" also leaves through this redirect once the guest exists
@@ -23,43 +29,68 @@ export function WelcomePage() {
   }
 
   async function playNow() {
-    setStatus("starting");
+    setStarting(true);
+    setFailure(null);
     try {
       await session.playAsGuest(language);
     } catch (error) {
       console.error("Failed to start a guest game:", error);
-      setStatus("error");
+      setFailure(error);
+      setStarting(false);
     }
   }
 
   return (
     <div className="welcome">
-      <Host className="welcome__host" />
-      <h1 className="welcome__title">{t("welcome.title")}</h1>
+      <div className="welcome__language">
+        <LanguageSegments />
+      </div>
 
-      {status === "error" && (
-        <p className="welcome__error" role="alert">
-          {t("common.network")}
+      <div aria-hidden="true" className="welcome__scene">
+        <span className="welcome__sun" />
+        <div className="welcome__circle">
+          <Host className="welcome__host" />
+        </div>
+      </div>
+
+      <div className="welcome__text">
+        <p className="welcome__brand" dir="ltr">
+          Smart Elephant
         </p>
-      )}
+        <h1 className="welcome__title">{t("welcome.title")}</h1>
+        <p className="welcome__sub">{t("welcome.sub")}</p>
 
-      <button
-        aria-busy={status === "starting"}
-        className="btn btn--primary btn--xl btn--block welcome__play"
-        disabled={status === "starting"}
-        onClick={() => void playNow()}
-        type="button"
-      >
-        {status === "starting" ? t("welcome.starting") : t("welcome.play")}
-      </button>
+        <div className="welcome__actions">
+          {failure !== null && (
+            <ErrorBanner
+              action={{ label: t("common.retry"), onClick: () => void playNow() }}
+              variant="network"
+            >
+              {errorMessage(failure, t)}
+            </ErrorBanner>
+          )}
 
-      <Link className="btn btn--secondary btn--lg btn--block" to="/register">
-        {t("welcome.register")}
-      </Link>
+          <PrimaryButton loading={starting} onClick={() => void playNow()} size="lg">
+            {starting ? (
+              t("welcome.starting")
+            ) : (
+              <>
+                <PlayIcon className="welcome__play-icon" />
+                {t("welcome.play")}
+              </>
+            )}
+          </PrimaryButton>
 
-      <p className="welcome__login">
-        {t("welcome.haveAccount")} <Link to="/login">{t("welcome.login")}</Link>
-      </p>
+          {/* The place under the main button is kept for "or / Google" in the second release: nothing there yet */}
+
+          <SecondaryButton to="/register">{t("welcome.register")}</SecondaryButton>
+          <p className="welcome__hint">{t("welcome.registerHint")}</p>
+
+          <p className="welcome__login">
+            {t("welcome.haveAccount")} <Link to="/login">{t("welcome.login")}</Link>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

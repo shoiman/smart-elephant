@@ -109,24 +109,9 @@ export interface TranslationMessages {
   readonly "progress.recent.minutes": string;
   readonly "progress.recent.stars": string;
   readonly "progress.empty": string;
-  readonly "errors.INVALID_EMAIL": string;
-  readonly "errors.PASSWORD_TOO_SHORT": string;
-  readonly "errors.PASSWORD_TOO_LONG": string;
-  readonly "errors.CONSENT_REQUIRED": string;
-  readonly "errors.EMAIL_TAKEN": string;
-  readonly "errors.INVALID_CREDENTIALS": string;
   readonly "errors.NOT_LOGGED_IN": string;
-  readonly "errors.TOO_MANY_ATTEMPTS": string;
-  readonly "errors.WRONG_PASSWORD": string;
-  readonly "errors.NAME_REQUIRED": string;
-  readonly "errors.NAME_TOO_LONG": string;
-  readonly "errors.INVALID_AVATAR": string;
-  readonly "errors.AVATAR_TAKEN": string;
-  readonly "errors.INVALID_BIRTH_DATE": string;
-  readonly "errors.TOO_MANY_CHILDREN": string;
   readonly "errors.INVALID_LANGUAGE": string;
   readonly "errors.INVALID_ANSWER_LEVEL": string;
-  readonly "errors.NETWORK": string;
   readonly "errors.UNKNOWN": string;
   // Texts of the designer (docs/for-designer/AUTH_TEXTS_DRAFT.md); session.* are temporary, removed with the stubs
   readonly "common.network": string;
@@ -142,6 +127,38 @@ export interface TranslationMessages {
   readonly "session.soon": string;
   readonly "session.profileSoon": string;
   readonly "child.avatar.taken.aria": string;
+  readonly "auth.email.invalid": string;
+  readonly "auth.password.tooShort": string;
+  readonly "auth.password.tooLong": string;
+  readonly "auth.consent.required": string;
+  readonly "auth.email.taken": string;
+  readonly "auth.login.invalid": string;
+  readonly "auth.login.tooManyAttempts": string;
+  readonly "auth.consent.label": string;
+  readonly "auth.email.label": string;
+  readonly "auth.password.label": string;
+  readonly "auth.password.hint": string;
+  readonly "auth.password.show": string;
+  readonly "auth.password.hide": string;
+  readonly "auth.register.title": string;
+  readonly "auth.register.sub": string;
+  readonly "auth.register.submit": string;
+  readonly "auth.register.loading": string;
+  readonly "auth.login.title": string;
+  readonly "auth.login.sub": string;
+  readonly "auth.login.submit": string;
+  readonly "auth.login.loading": string;
+  readonly "auth.haveAccount": string;
+  readonly "auth.noAccount": string;
+  readonly "child.name.required": string;
+  readonly "child.name.tooLong": string;
+  readonly "child.avatar.taken": string;
+  readonly "child.birth.invalid": string;
+  readonly "child.limit": string;
+  readonly "account.password.invalid": string;
+  readonly "welcome.sub": string;
+  readonly "welcome.registerHint": string;
+  readonly "welcome.language": string;
 }
 
 export type TranslationKey = keyof TranslationMessages;
@@ -256,24 +273,9 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "progress.recent.minutes": "{n} דק׳",
     "progress.recent.stars": "כוכבים: {n}",
     "progress.empty": "עדיין אין משחקים בתקופה הזאת",
-    "errors.INVALID_EMAIL": "נראה שכתובת האימייל לא תקינה. אפשר לבדוק אותה?",
-    "errors.PASSWORD_TOO_SHORT": "הסיסמה קצרה מדי: צריך לפחות 8 תווים.",
-    "errors.PASSWORD_TOO_LONG": "הסיסמה ארוכה מדי. אפשר לבחור סיסמה קצרה יותר.",
-    "errors.CONSENT_REQUIRED": "כדי להירשם יש לאשר שאתם ההורים או האפוטרופוסים ומסכימים למדיניות הפרטיות.",
-    "errors.EMAIL_TAKEN": "האימייל הזה כבר רשום. אפשר להתחבר.",
-    "errors.INVALID_CREDENTIALS": "ההתחברות לא הצליחה. כדאי לבדוק את האימייל והסיסמה.",
     "errors.NOT_LOGGED_IN": "צריך להתחבר מחדש.",
-    "errors.TOO_MANY_ATTEMPTS": "יותר מדי ניסיונות התחברות. אפשר לנסות שוב בעוד 15 דקות.",
-    "errors.WRONG_PASSWORD": "הסיסמה לא מתאימה. כדאי לבדוק ולנסות שוב.",
-    "errors.NAME_REQUIRED": "יש לכתוב שם או כינוי לילד.",
-    "errors.NAME_TOO_LONG": "השם ארוך מדי: עד 30 תווים.",
-    "errors.INVALID_AVATAR": "יש לבחור אווטאר מהרשימה.",
-    "errors.AVATAR_TAKEN": "האווטאר הזה כבר תפוס על ידי ילד אחר. אפשר לבחור אחר.",
-    "errors.INVALID_BIRTH_DATE": "כדאי לבדוק את תאריך הלידה: נדרשים שנה וחודש, ולא בעתיד.",
-    "errors.TOO_MANY_CHILDREN": "כבר הגעתם למספר הילדים המרבי במשפחה.",
     "errors.INVALID_LANGUAGE": "השפה הזאת אינה נתמכת.",
     "errors.INVALID_ANSWER_LEVEL": "אין רמה כזאת. אפשר לבחור ★, ★★ או ★★★.",
-    "errors.NETWORK": "אין חיבור, אפשר לנסות שוב.",
     "errors.UNKNOWN": "משהו השתבש. אפשר לנסות שוב.",
     "common.network": "אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב",
     "common.retry": "לנסות שוב",
@@ -288,6 +290,38 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "session.soon": "בקרוב",
     "session.profileSoon": "יצירת פרופיל — בקרוב",
     "child.avatar.taken.aria": "{animal} — כבר נבחרה לילד אחר",
+    "auth.email.invalid": "כתובת האימייל לא תקינה",
+    "auth.password.tooShort": "הסיסמה צריכה להכיל לפחות 8 תווים",
+    "auth.password.tooLong": "הסיסמה ארוכה מדי — נסו סיסמה קצרה יותר",
+    "auth.consent.required": "יש לסמן את ההסכמה כדי להמשיך",
+    "auth.email.taken": "האימייל הזה כבר רשום. להתחבר?",
+    "auth.login.invalid": "אימייל או סיסמה שגויים",
+    "auth.login.tooManyAttempts": "יותר מדי ניסיונות. נסו שוב בעוד 15 דקות",
+    "auth.consent.label": "אני הורה או אפוטרופוס של הילד ומאשר/ת את [מדיניות הפרטיות]",
+    "auth.email.label": "אימייל",
+    "auth.password.label": "סיסמה",
+    "auth.password.hint": "לפחות 8 תווים",
+    "auth.password.show": "הצגת הסיסמה",
+    "auth.password.hide": "הסתרת הסיסמה",
+    "auth.register.title": "הרשמה",
+    "auth.register.sub": "חשבון למבוגר — אחד לכל המשפחה",
+    "auth.register.submit": "הרשמה",
+    "auth.register.loading": "יוצרים חשבון…",
+    "auth.login.title": "כניסה",
+    "auth.login.sub": "היכנסו כדי שהילדים ימשיכו מאותו המקום",
+    "auth.login.submit": "כניסה",
+    "auth.login.loading": "נכנסים…",
+    "auth.haveAccount": "כבר נרשמתם?",
+    "auth.noAccount": "עוד לא נרשמתם?",
+    "child.name.required": "הזינו שם או כינוי",
+    "child.name.tooLong": "עד 30 תווים",
+    "child.avatar.taken": "החיה הזו כבר נבחרה לילד אחר במשפחה. בחרו חיה אחרת",
+    "child.birth.invalid": "בדקו את תאריך הלידה",
+    "child.limit": "אפשר להוסיף עד 6 ילדים במשפחה",
+    "account.password.invalid": "סיסמה שגויה",
+    "welcome.sub": "עברית, רוסית, אוקראינית · בלי פרסומות",
+    "welcome.registerHint": "הכוכבים וההתקדמות יישמרו לכל ילד",
+    "welcome.language": "שפה",
   },
   ru: {
     "app.name": "Умный слон",
@@ -398,24 +432,9 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "progress.recent.minutes": "{n} мин",
     "progress.recent.stars": "Звёзд: {n}",
     "progress.empty": "Пока нет игр за этот период",
-    "errors.INVALID_EMAIL": "Похоже, в адресе почты опечатка. Проверьте его.",
-    "errors.PASSWORD_TOO_SHORT": "Пароль слишком короткий: нужно не меньше 8 символов.",
-    "errors.PASSWORD_TOO_LONG": "Пароль слишком длинный. Выберите покороче.",
-    "errors.CONSENT_REQUIRED": "Чтобы зарегистрироваться, подтвердите, что вы родитель или опекун и согласны с политикой конфиденциальности.",
-    "errors.EMAIL_TAKEN": "Эта почта уже зарегистрирована. Попробуйте войти.",
-    "errors.INVALID_CREDENTIALS": "Не получилось войти: проверьте почту и пароль.",
     "errors.NOT_LOGGED_IN": "Нужно войти заново.",
-    "errors.TOO_MANY_ATTEMPTS": "Слишком много попыток входа. Подождите 15 минут и попробуйте снова.",
-    "errors.WRONG_PASSWORD": "Пароль не подошёл. Проверьте и попробуйте ещё раз.",
-    "errors.NAME_REQUIRED": "Напишите имя или прозвище ребёнка.",
-    "errors.NAME_TOO_LONG": "Имя слишком длинное: не больше 30 символов.",
-    "errors.INVALID_AVATAR": "Выберите аватар из списка.",
-    "errors.AVATAR_TAKEN": "Этот аватар уже занят другим ребёнком. Выберите другой.",
-    "errors.INVALID_BIRTH_DATE": "Проверьте дату рождения: нужны год и месяц, не из будущего.",
-    "errors.TOO_MANY_CHILDREN": "В семье уже максимальное число детей.",
     "errors.INVALID_LANGUAGE": "Этот язык не поддерживается.",
     "errors.INVALID_ANSWER_LEVEL": "Такого уровня нет. Выберите ★, ★★ или ★★★.",
-    "errors.NETWORK": "Нет связи, попробуйте ещё раз.",
     "errors.UNKNOWN": "Что-то пошло не так. Попробуйте ещё раз.",
     "common.network": "Нет связи. Проверьте интернет и попробуйте ещё раз",
     "common.retry": "Попробовать ещё раз",
@@ -430,6 +449,38 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "session.soon": "Скоро",
     "session.profileSoon": "Создание профиля — скоро",
     "child.avatar.taken.aria": "{animal} — уже выбран для другого ребёнка",
+    "auth.email.invalid": "Проверьте email — в нём есть ошибка",
+    "auth.password.tooShort": "Пароль — минимум 8 символов",
+    "auth.password.tooLong": "Пароль слишком длинный — сделайте его короче",
+    "auth.consent.required": "Отметьте согласие, чтобы продолжить",
+    "auth.email.taken": "Этот email уже зарегистрирован. Войти?",
+    "auth.login.invalid": "Неверный email или пароль",
+    "auth.login.tooManyAttempts": "Слишком много попыток. Попробуйте через 15 минут",
+    "auth.consent.label": "Я родитель или опекун ребёнка и принимаю [политику конфиденциальности]",
+    "auth.email.label": "Email",
+    "auth.password.label": "Пароль",
+    "auth.password.hint": "Минимум 8 символов",
+    "auth.password.show": "Показать пароль",
+    "auth.password.hide": "Скрыть пароль",
+    "auth.register.title": "Регистрация",
+    "auth.register.sub": "Аккаунт для взрослого — один на всю семью",
+    "auth.register.submit": "Зарегистрироваться",
+    "auth.register.loading": "Создаём аккаунт…",
+    "auth.login.title": "Вход",
+    "auth.login.sub": "Войдите, чтобы дети продолжили с того же места",
+    "auth.login.submit": "Войти",
+    "auth.login.loading": "Входим…",
+    "auth.haveAccount": "Уже есть аккаунт?",
+    "auth.noAccount": "Нет аккаунта?",
+    "child.name.required": "Введите имя или прозвище",
+    "child.name.tooLong": "Не больше 30 символов",
+    "child.avatar.taken": "Этого зверька уже выбрали для другого ребёнка — выберите другого",
+    "child.birth.invalid": "Проверьте дату рождения",
+    "child.limit": "В семье может быть до 6 детей",
+    "account.password.invalid": "Неверный пароль",
+    "welcome.sub": "Иврит, русский, украинский · Без рекламы",
+    "welcome.registerHint": "Звёзды и прогресс сохранятся для каждого ребёнка",
+    "welcome.language": "Язык",
   },
   uk: {
     "app.name": "Розумний слон",
@@ -540,24 +591,9 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "progress.recent.minutes": "{n} хв",
     "progress.recent.stars": "Зірок: {n}",
     "progress.empty": "Поки немає ігор за цей період",
-    "errors.INVALID_EMAIL": "Схоже, в адресі пошти є одруківка. Перевірте її.",
-    "errors.PASSWORD_TOO_SHORT": "Пароль закороткий: потрібно щонайменше 8 символів.",
-    "errors.PASSWORD_TOO_LONG": "Пароль задовгий. Виберіть коротший.",
-    "errors.CONSENT_REQUIRED": "Щоб зареєструватися, підтвердьте, що ви батько, мати чи опікун і погоджуєтеся з політикою конфіденційності.",
-    "errors.EMAIL_TAKEN": "Ця пошта вже зареєстрована. Спробуйте увійти.",
-    "errors.INVALID_CREDENTIALS": "Не вдалося увійти: перевірте пошту й пароль.",
     "errors.NOT_LOGGED_IN": "Потрібно увійти знову.",
-    "errors.TOO_MANY_ATTEMPTS": "Забагато спроб входу. Зачекайте 15 хвилин і спробуйте знову.",
-    "errors.WRONG_PASSWORD": "Пароль не підійшов. Перевірте й спробуйте ще раз.",
-    "errors.NAME_REQUIRED": "Напишіть ім’я або прізвисько дитини.",
-    "errors.NAME_TOO_LONG": "Ім’я задовге: не більше 30 символів.",
-    "errors.INVALID_AVATAR": "Виберіть аватар зі списку.",
-    "errors.AVATAR_TAKEN": "Цей аватар уже зайнятий іншою дитиною. Виберіть інший.",
-    "errors.INVALID_BIRTH_DATE": "Перевірте дату народження: потрібні рік і місяць, не з майбутнього.",
-    "errors.TOO_MANY_CHILDREN": "У родині вже максимальна кількість дітей.",
     "errors.INVALID_LANGUAGE": "Ця мова не підтримується.",
     "errors.INVALID_ANSWER_LEVEL": "Такого рівня немає. Виберіть ★, ★★ або ★★★.",
-    "errors.NETWORK": "Немає зв’язку, спробуйте ще раз.",
     "errors.UNKNOWN": "Щось пішло не так. Спробуйте ще раз.",
     "common.network": "Немає зв'язку. Перевірте інтернет і спробуйте ще раз",
     "common.retry": "Спробувати ще раз",
@@ -572,5 +608,37 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "session.soon": "Незабаром",
     "session.profileSoon": "Створення профілю — незабаром",
     "child.avatar.taken.aria": "{animal} — вже обрано для іншої дитини",
+    "auth.email.invalid": "Перевірте email — у ньому є помилка",
+    "auth.password.tooShort": "Пароль — щонайменше 8 символів",
+    "auth.password.tooLong": "Пароль задовгий — зробіть його коротшим",
+    "auth.consent.required": "Позначте згоду, щоб продовжити",
+    "auth.email.taken": "Цей email вже зареєстровано. Увійти?",
+    "auth.login.invalid": "Неправильний email або пароль",
+    "auth.login.tooManyAttempts": "Забагато спроб. Спробуйте через 15 хвилин",
+    "auth.consent.label": "Я батько, мати або опікун дитини і приймаю [політику конфіденційності]",
+    "auth.email.label": "Email",
+    "auth.password.label": "Пароль",
+    "auth.password.hint": "Щонайменше 8 символів",
+    "auth.password.show": "Показати пароль",
+    "auth.password.hide": "Сховати пароль",
+    "auth.register.title": "Реєстрація",
+    "auth.register.sub": "Акаунт для дорослого — один на всю родину",
+    "auth.register.submit": "Зареєструватися",
+    "auth.register.loading": "Створюємо акаунт…",
+    "auth.login.title": "Вхід",
+    "auth.login.sub": "Увійдіть, щоб діти продовжили з того самого місця",
+    "auth.login.submit": "Увійти",
+    "auth.login.loading": "Входимо…",
+    "auth.haveAccount": "Вже є акаунт?",
+    "auth.noAccount": "Немає акаунта?",
+    "child.name.required": "Введіть ім'я або прізвисько",
+    "child.name.tooLong": "Не більше 30 символів",
+    "child.avatar.taken": "Це звірятко вже обрано для іншої дитини — оберіть інше",
+    "child.birth.invalid": "Перевірте дату народження",
+    "child.limit": "У родині може бути до 6 дітей",
+    "account.password.invalid": "Неправильний пароль",
+    "welcome.sub": "Іврит, російська, українська · Без реклами",
+    "welcome.registerHint": "Зірки та прогрес збережуться для кожної дитини",
+    "welcome.language": "Мова",
   },
 };

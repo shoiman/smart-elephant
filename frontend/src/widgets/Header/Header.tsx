@@ -54,7 +54,8 @@ export function Header() {
         </div>
 
         <div className="app-header__side app-header__side--end">
-          <LanguageSwitcher />
+          {/* The welcome screen shows the three languages itself */}
+          {location.pathname !== "/welcome" && <LanguageSwitcher />}
         </div>
       </div>
     </header>

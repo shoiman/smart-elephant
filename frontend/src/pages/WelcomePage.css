@@ -1,37 +1,155 @@
+/* Phone: one centred column. From 900px: the elephant on the left, the text column (440px) on the right. */
+
 .welcome {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-4);
-  width: min(100%, 420px);
+  gap: var(--space-5);
+  width: min(100%, 390px);
   margin: 0 auto;
-  padding-top: var(--space-4);
+  padding-top: var(--space-2);
   text-align: center;
 }
 
+.welcome__language {
+  display: flex;
+  justify-content: center;
+}
+
+.welcome__scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.welcome__circle {
+  display: grid;
+  place-items: end center;
+  width: 236px;
+  height: 236px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-sage-light);
+}
+
 .welcome__host {
-  width: min(240px, 60vw);
+  width: 88%;
+}
+
+/* A small apricot sun behind the shoulder of the elephant */
+.welcome__sun {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: -8px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-apricot-light);
+}
+
+/* The elephant looks towards the text: mirrored in right-to-left languages */
+:root[dir="rtl"] .welcome__host {
+  transform: scaleX(-1);
+}
+
+.welcome__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.welcome__brand {
+  margin: 0;
+  color: var(--color-primary);
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 800;
 }
 
 .welcome__title {
   margin: 0;
-  font-size: 1.5rem;
-  line-height: 1.25;
+  font-size: 1.6875rem;
+  line-height: 1.2;
 }
 
-.welcome__error {
+.welcome__sub {
   margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-error-bg);
-  color: var(--color-error);
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
 }
 
-.welcome__play {
-  margin-top: var(--space-2);
+.welcome__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  margin-top: var(--space-4);
+}
+
+.welcome__play-icon {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.welcome__hint {
+  margin: -4px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
 }
 
 .welcome__login {
   margin: 0;
   color: var(--color-text-muted);
+}
+
+.welcome__login a {
+  color: var(--color-focus);
+  font-weight: 800;
+}
+
+@media (min-width: 900px) {
+  .welcome {
+    display: grid;
+    grid-template-columns: minmax(0, 420px) minmax(0, 440px);
+    grid-template-areas:
+      "language language"
+      "scene text";
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-8) 72px;
+    width: 100%;
+    text-align: start;
+  }
+
+  .welcome__language {
+    grid-area: language;
+    justify-content: flex-end;
+  }
+
+  .welcome__scene {
+    grid-area: scene;
+  }
+
+  .welcome__circle {
+    width: 420px;
+    height: 420px;
+  }
+
+  .welcome__sun {
+    width: 96px;
+    height: 96px;
+  }
+
+  .welcome__text {
+    grid-area: text;
+    align-items: flex-start;
+  }
+
+  .welcome__title {
+    font-size: 2.5rem;
+  }
 }

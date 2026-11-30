@@ -1,0 +1,43 @@
+.error-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 16px;
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.error-banner__icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+.error-banner__text {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+.error-banner__action {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-heading);
+  font-size: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.error-banner__action:focus-visible {
+  outline: 3px solid var(--color-focus);
+  border-radius: var(--radius-sm);
+}
