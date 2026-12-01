@@ -42,12 +42,23 @@ export class HttpClientError extends Error {
   }
 }
 
+/** 403 without an error code: Spring's CSRF filter (our own refusals always carry a code, e.g. WRONG_PASSWORD) */
+function isCsrfRejection(error: unknown): boolean {
+  return error instanceof HttpClientError && error.status === 403 && error.code === undefined;
+}
+
 /** No connection to the server or the request timed out (the user can simply try again) */
 export class NetworkError extends Error {
   constructor(message: string, options?: { cause?: unknown }) {
     super(message, options);
     this.name = 'NetworkError';
   }
+}
+
+/** Removes the CSRF cookie (the server sets a fresh one on its next answer); the cookie is readable by script on purpose */
+function expireCsrfCookie(): void {
+  if (typeof document === 'undefined') return;
+  document.cookie = `${CSRF_COOKIE}=; Max-Age=0; path=/`;
 }
 
 /** Value of the CSRF cookie, or null when the server has not set it yet */
@@ -152,7 +163,7 @@ export class HttpClient {
     let lastError: Error | null = null;
     for (let attempt = 1; attempt <= attempts; attempt++) {
       try {
-        const data = await this.fetch<T>(url, {
+        const data = await this.fetchWithCsrfRecovery<T>(url, {
           method,
           body,
           headers,
@@ -319,6 +330,34 @@ export class HttpClient {
 
       throw error;
     }
+  }
+
+  /**
+   * Sends the request; if the server refuses a request that changes data because of its CSRF token (403 without
+   * an error code, the answer of Spring's CSRF filter), the token is renewed and the request is sent once more.
+   * That is safe to repeat: the filter rejects the request before any controller runs, so nothing was done.
+   * Only once: a second 403 is shown as an error. The token can be missing or wrong when the cookie was
+   * cleared or rotated meanwhile (another tab, a cleaned browser, a lost answer of the first GET /auth/me).
+   */
+  private async fetchWithCsrfRecovery<T>(
+    url: string,
+    options: { method: string; body?: unknown; headers: Record<string, string>; timeout: number }
+  ): Promise<T> {
+    try {
+      return await this.fetch<T>(url, options);
+    } catch (error) {
+      if (!MUTATING_METHODS.has(options.method) || !isCsrfRejection(error) || !(await this.renewCsrfToken())) {
+        throw error;
+      }
+      return this.fetch<T>(url, options);
+    }
+  }
+
+  /** Forgets the token and asks the server for a new one; false when no token came (cookies are blocked) */
+  private async renewCsrfToken(): Promise<boolean> {
+    expireCsrfCookie();
+    await this.ensureCsrfCookie();
+    return readCsrfCookie() !== null;
   }
 
   /**

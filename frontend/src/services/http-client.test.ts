@@ -266,3 +266,112 @@ describe("кэш и вход/выход (auth Ф1)", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("403 без code: протухший или потерянный CSRF-токен (auth, тестировщик)", () => {
+  /** What Spring's CSRF filter answers: no "code" field */
+  const csrfRefusal = () => json(403, { timestamp: "2026-12-01T09:00:00", status: 403, error: "Forbidden", message: "Forbidden" });
+
+  /** A server that refuses the first change request, hands out a fresh token on GET /auth/me, then accepts */
+  function serverWithStaleToken(options: { setsCookie?: boolean; refusals?: number } = {}) {
+    const { setsCookie = true, refusals = 1 } = options;
+    let refused = 0;
+    fetchMock.mockImplementation((url: string, init: RequestInit) => {
+      if (url.endsWith("/auth/me")) {
+        if (setsCookie) document.cookie = "XSRF-TOKEN=fresh; path=/";
+        return Promise.resolve(json(401, { code: "NOT_LOGGED_IN" }));
+      }
+      if (init.method !== "GET" && refused < refusals) {
+        refused++;
+        return Promise.resolve(csrfRefusal());
+      }
+      return Promise.resolve(json(200, { ok: true }));
+    });
+  }
+
+  const calls = () => fetchMock.mock.calls.map(([url, init]) => `${(init as RequestInit).method} ${(url as string).replace(/^.*\/api/, "")}`);
+  const tokenOfCall = (index: number) =>
+    ((fetchMock.mock.calls[index][1] as RequestInit).headers as Record<string, string>)["X-XSRF-TOKEN"];
+
+  it("токен берётся заново (GET /auth/me) и запрос уходит ещё раз, один раз, уже с новым токеном", async () => {
+    serverWithStaleToken();
+
+    await expect(client.post("/games/answer", { answer: "слон" })).resolves.toEqual({ ok: true });
+
+    expect(calls()).toEqual(["POST /games/answer", "GET /auth/me", "POST /games/answer"]);
+    expect(tokenOfCall(0)).toBe("test-token");
+    expect(tokenOfCall(2)).toBe("fresh");
+  });
+
+  it("повтор несёт то же тело запроса", async () => {
+    serverWithStaleToken();
+
+    await client.post("/games/answer", { answer: "слон" });
+
+    const bodies = fetchMock.mock.calls.filter(([, init]) => (init as RequestInit).method === "POST").map(([, init]) => (init as RequestInit).body);
+    expect(bodies).toEqual([JSON.stringify({ answer: "слон" }), JSON.stringify({ answer: "слон" })]);
+  });
+
+  it.each(["post", "put", "patch", "delete"] as const)("%s тоже восстанавливается", async (method) => {
+    serverWithStaleToken();
+
+    await (method === "delete" ? client.delete("/x") : client[method]("/x", {}));
+
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(tokenOfCall(2)).toBe("fresh");
+  });
+
+  it("второй 403 подряд — ошибка, не цикл: ровно один повтор", async () => {
+    serverWithStaleToken({ refusals: 2 });
+
+    const error = await client.post("/x", {}).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(HttpClientError);
+    expect((error as HttpClientError).status).toBe(403);
+    expect(calls()).toEqual(["POST /x", "GET /auth/me", "POST /x"]);
+  });
+
+  it("403 с кодом (наш отказ, например неверный пароль) не повторяется", async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(json(403, { status: 403, code: "SOMETHING_FORBIDDEN" })));
+
+    const error = await client.post("/x", {}).catch((e: unknown) => e);
+
+    expect((error as HttpClientError).code).toBe("SOMETHING_FORBIDDEN");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("GET с 403 не трогает токен и не повторяется", async () => {
+    fetchMock.mockImplementation(() => Promise.resolve(csrfRefusal()));
+
+    await expect(client.get("/x", { cache: false })).rejects.toBeInstanceOf(HttpClientError);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("другие ошибки (400, 409, 500) токен не обновляют", async () => {
+    for (const status of [400, 409, 500]) {
+      fetchMock.mockReset().mockImplementation(() => Promise.resolve(json(status, {})));
+      await expect(client.post("/x", {})).rejects.toBeInstanceOf(HttpClientError);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it("новый токен не пришёл (cookie заблокированы) — повтора нет, пользователь видит исходную ошибку", async () => {
+    serverWithStaleToken({ setsCookie: false });
+
+    const error = await client.post("/x", {}).catch((e: unknown) => e);
+
+    expect((error as HttpClientError).status).toBe(403);
+    expect(calls()).toEqual(["POST /x", "GET /auth/me"]);
+  });
+
+  it("нет связи при обновлении токена — тоже исходная ошибка, без падения", async () => {
+    fetchMock.mockImplementation((url: string) =>
+      url.endsWith("/auth/me") ? Promise.reject(new TypeError("Failed to fetch")) : Promise.resolve(csrfRefusal()),
+    );
+
+    const error = await client.post("/x", {}).catch((e: unknown) => e);
+
+    expect((error as HttpClientError).status).toBe(403);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
