@@ -139,6 +139,56 @@ class ChildServiceTest {
                 .doesNotThrowAnyException();
     }
 
+    // ---- language of the profile: strict, like the settings ----
+
+    @Test
+    void unknownLanguageOnCreateIsInvalidLanguageAndNothingIsSaved() {
+        assertCode(() -> service.createChild(PARENT, null, form("Маша", "fox", null, null, "xx")), ErrorCode.INVALID_LANGUAGE);
+
+        verify(childRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void unknownLanguageOnEditIsInvalidLanguageAndTheProfileIsUntouched() {
+        Child masha = ownChild();
+        when(childRepository.findByIdAndParentId(MASHA, PARENT)).thenReturn(Optional.of(masha));
+
+        assertCode(() -> service.updateChild(PARENT, MASHA, form("Маруся", "fox", null, null, "klingon")), ErrorCode.INVALID_LANGUAGE);
+
+        assertThat(masha.getName()).isEqualTo("Маша");
+        assertThat(masha.getLanguage()).isEqualTo("uk");
+        verify(childRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void anUnknownLanguageOnAGuestBecomingAProfileLeavesTheGuestAGuest() {
+        Child guest = Child.builder().id(9L).guest(true).language("he").build();
+        when(childRepository.findById(9L)).thenReturn(Optional.of(guest));
+
+        assertCode(() -> service.createChild(PARENT, 9L, form("Маша", "fox", null, null, "xx")), ErrorCode.INVALID_LANGUAGE);
+
+        assertThat(guest.isGuest()).isTrue();
+        assertThat(guest.getParent()).isNull();
+    }
+
+    @Test
+    void knownLanguagesAreAcceptedTrimmedAndInAnyCase() {
+        assertThat(service.createChild(PARENT, null, form("Маша", "fox", null, null, " RU ")).getLanguage()).isEqualTo("ru");
+        assertThat(service.createChild(PARENT, null, form("Маша", "wolf", null, null, "uk")).getLanguage()).isEqualTo("uk");
+        assertThat(service.createChild(PARENT, null, form("Маша", "bear", null, null, "he")).getLanguage()).isEqualTo("he");
+    }
+
+    @Test
+    void aMissingOrBlankLanguageStaysAsItWas() {
+        Child masha = ownChild();
+        when(childRepository.findByIdAndParentId(MASHA, PARENT)).thenReturn(Optional.of(masha));
+
+        assertThat(service.updateChild(PARENT, MASHA, form("Маша", "fox", null, null, null)).getLanguage()).isEqualTo("uk");
+        assertThat(service.updateChild(PARENT, MASHA, form("Маша", "fox", null, null, "  ")).getLanguage()).isEqualTo("uk");
+        // A new profile without a language starts in Hebrew, as before
+        assertThat(service.createChild(PARENT, null, form("Петя", "owl", null, null, null)).getLanguage()).isEqualTo("he");
+    }
+
     // ---- stars ----
 
     @Test

@@ -100,7 +100,7 @@ public class ChildService {
         Child child = guest.orElseGet(() -> Child.builder().build());
         child.setParent(parentRepository.getReferenceById(parentId));
         child.setGuest(false);
-        apply(child, profile, request.getLanguage());
+        apply(child, profile);
 
         Child saved = save(child);
         if (guest.isPresent()) {
@@ -119,7 +119,7 @@ public class ChildService {
         Child child = findOwnChild(parentId, childId);
         Profile profile = validate(request);
         ensureAvatarFree(parentId, profile.avatar(), childId);
-        apply(child, profile, request.getLanguage());
+        apply(child, profile);
         log.info("Child profile updated: id={}", childId);
         return toResponse(save(child));
     }
@@ -196,7 +196,7 @@ public class ChildService {
                 .orElseThrow(() -> new ResourceNotFoundException("Child not found: " + childId));
     }
 
-    /** Checks the form in the order of its fields: name, avatar, birth date. */
+    /** Checks the form in the order of its fields: name, avatar, birth date, language. */
     private Profile validate(ChildProfileRequest request) {
         String name = request.getName() == null ? "" : request.getName().trim();
         if (name.isEmpty()) {
@@ -207,9 +207,12 @@ public class ChildService {
         }
         Avatar avatar = Avatar.parse(request.getAvatar());
         checkBirthDate(request.getBirthYear(), request.getBirthMonth());
+        // Strict, like the settings: a typo is a 400, never a quiet English profile. Checked before anything is changed
+        String language = request.getLanguage() == null || request.getLanguage().isBlank()
+                ? null : parseLanguage(request.getLanguage());
         return new Profile(name, avatar,
                 request.getBirthYear() == null ? null : request.getBirthYear().shortValue(),
-                request.getBirthMonth() == null ? null : request.getBirthMonth().shortValue());
+                request.getBirthMonth() == null ? null : request.getBirthMonth().shortValue(), language);
     }
 
     private void checkBirthDate(Integer year, Integer month) {
@@ -228,13 +231,13 @@ public class ChildService {
         }
     }
 
-    private static void apply(Child child, Profile profile, String language) {
+    private static void apply(Child child, Profile profile) {
         child.setName(profile.name());
         child.setAvatar(profile.avatar());
         child.setBirthYear(profile.birthYear());
         child.setBirthMonth(profile.birthMonth());
-        if (language != null && !language.isBlank()) {
-            child.setLanguage(GameLanguage.fromCode(language).getCode());
+        if (profile.language() != null) {
+            child.setLanguage(profile.language());
         } else if (child.getLanguage() == null) {
             child.setLanguage(GameLanguage.HE.getCode());
         }
@@ -250,6 +253,6 @@ public class ChildService {
     }
 
     /** A checked profile form */
-    private record Profile(String name, Avatar avatar, Short birthYear, Short birthMonth) {
+    private record Profile(String name, Avatar avatar, Short birthYear, Short birthMonth, String language) {
     }
 }
