@@ -26,8 +26,6 @@ export interface TranslationMessages {
   readonly "game.incorrect": string;
   readonly "game.notHeard": string;
   readonly "game.together": string;
-  readonly "game.again": string;
-  readonly "game.next": string;
   readonly "game.heard": string;
   readonly "game.typePlaceholder": string;
   readonly "game.send": string;
@@ -237,8 +235,6 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "game.incorrect": "ננסה שוב?",
     "game.notHeard": "לא שמעתי. ננסה שוב?",
     "game.together": "בואו נגיד יחד:",
-    "game.again": "שוב",
-    "game.next": "הלאה",
     "game.heard": "שמעתי:",
     "game.typePlaceholder": "הקלידו תשובה",
     "game.send": "שליחה",
@@ -443,8 +439,6 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "game.incorrect": "Попробуем ещё?",
     "game.notHeard": "Не расслышала. Попробуем ещё?",
     "game.together": "Давай скажем вместе:",
-    "game.again": "Ещё раз",
-    "game.next": "Дальше",
     "game.heard": "Я услышала:",
     "game.typePlaceholder": "Напиши ответ",
     "game.send": "Отправить",
@@ -649,8 +643,6 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "game.incorrect": "Спробуємо ще?",
     "game.notHeard": "Не почула. Спробуємо ще?",
     "game.together": "Давай скажемо разом:",
-    "game.again": "Ще раз",
-    "game.next": "Далі",
     "game.heard": "Я почула:",
     "game.typePlaceholder": "Напиши відповідь",
     "game.send": "Надіслати",
