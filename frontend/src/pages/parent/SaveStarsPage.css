@@ -1,0 +1,46 @@
+.save-stars__badge {
+  display: grid;
+  place-items: end center;
+  align-self: center;
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--color-sage-light);
+}
+
+.save-stars__host {
+  width: 88%;
+}
+
+/* The elephant looks towards the text: mirrored in right-to-left languages */
+:root[dir="rtl"] .save-stars__host {
+  transform: scaleX(-1);
+}
+
+.save-stars__login {
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.save-stars__login a {
+  color: var(--color-focus);
+  font-weight: 800;
+}
+
+.save-stars__continue {
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-soft);
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.save-stars__continue:focus-visible {
+  outline: 3px solid var(--color-focus);
+  border-radius: var(--radius-sm);
+}

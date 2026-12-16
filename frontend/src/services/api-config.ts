@@ -4,8 +4,9 @@
  */
 
 export const API_CONFIG = {
-  // API Base URL - adjust based on environment
-  BASE_URL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api',
+  // Same-origin path: in dev the Vite proxy forwards /api to the backend, in production Caddy does.
+  // Same origin is what lets the session and CSRF cookies work without CORS tricks.
+  BASE_URL: import.meta.env.VITE_API_URL || '/api',
 
   // Default request timeout (ms)
   TIMEOUT: 30000,
@@ -43,7 +44,6 @@ export const ENDPOINTS = {
   // Game Management
   games: {
     start: '/games/start',
-    get: (sessionId: number) => `/games/${sessionId}`,
     end: (sessionId: number) => `/games/${sessionId}/end`,
   },
 
@@ -60,8 +60,21 @@ export const ENDPOINTS = {
     hostLines: '/audio/host-lines',
   },
 
+  // Parent account and guest
+  auth: {
+    me: '/auth/me',
+    register: '/auth/register',
+    login: '/auth/login',
+    logout: '/auth/logout',
+    guest: '/auth/guest',
+    account: '/auth/account',
+  },
+
   // Children
   children: {
+    list: '/children',
+    byId: (childId: number) => `/children/${childId}`,
+    settings: (childId: number) => `/children/${childId}/settings`,
     // "My stars" screen; tz = the child's IANA time zone ("today" starts at midnight there)
     stars: (childId: number) => `/children/${childId}/stars`,
   },

@@ -1,0 +1,139 @@
+/* Phone: a plain column. From 900px: a white card, 760px wide. */
+
+.child-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.child-profile__top {
+  display: flex;
+  justify-content: flex-end;
+  width: min(100%, 760px);
+}
+
+.child-profile__card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: min(100%, 520px);
+}
+
+/* The value of the name field is the biggest text of the form */
+.child-profile__card .text-field__input {
+  font-family: var(--font-heading);
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+.child-profile__avatar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.child-profile__avatar-label {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.child-profile__avatar-hint {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.birth {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.birth__legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.birth__optional {
+  color: var(--color-text-muted);
+  font-weight: 400;
+}
+
+.birth__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.birth__select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 56px;
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--color-field-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 1.0625rem;
+}
+
+/* "Month" and "Year" before a choice is made: quieter than a value */
+.birth__select--empty {
+  color: var(--color-text-muted);
+}
+
+.birth__select[aria-invalid="true"] {
+  border: 2px solid var(--color-error);
+}
+
+.birth__select:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.child-profile__delete {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--color-error-text);
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.child-profile__delete:focus-visible {
+  outline: 3px solid var(--color-focus);
+  border-radius: var(--radius-sm);
+}
+
+.child-profile__delete-icon {
+  width: 20px;
+  height: 20px;
+}
+
+@media (min-width: 900px) {
+  .child-profile__card {
+    width: 760px;
+    padding: 40px 48px;
+    border-radius: var(--radius-xl);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-md);
+  }
+}

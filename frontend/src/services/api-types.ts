@@ -1,3 +1,5 @@
+import type { AnswerLevel } from '../modules/answer-options/types';
+
 export const QuestionDifficulty = {
   EASY: 'EASY',
   MEDIUM: 'MEDIUM',
@@ -22,16 +24,6 @@ export interface GameStartResponse {
   childId: number;
   startedAt: string;
   numQuestions: number;
-}
-
-export interface GameSessionResponse {
-  gameSessionId: number;
-  childId: number;
-  startedAt: string;
-  completedAt: string | null;
-  questionsAnswered: number;
-  correctAnswers: number;
-  currentScore: number;
 }
 
 export interface GameEndResponse {
@@ -164,15 +156,6 @@ export interface AnimalListResponse {
   page: number;
 }
 
-export interface Child {
-  id: number;
-  name: string;
-  age: number;
-  language: Language;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface ApiErrorResponse {
   error: string;
   message: string;
@@ -210,3 +193,73 @@ export interface NextAnimal {
   animalId: number | null;
   animalName: string;
 }
+
+// ---- Parent account and child profiles (auth) ----
+
+/** A child profile; the guest of a session has name and avatar = null */
+export interface Child {
+  id: number;
+  name: string | null;
+  /** Avatar id ("fox"); the 12 ids are in data/avatars */
+  avatar: string | null;
+  birthYear: number | null;
+  birthMonth: number | null;
+  language: Language;
+  answerLevel: AnswerLevel;
+  guest: boolean;
+  createdAt: string;
+  /** Finished games of this child, one star each (the same count as on the "My stars" screen) */
+  stars: number;
+}
+
+/** GET /auth/me, also the answer of register and login */
+export interface Me {
+  email: string;
+  children: Child[];
+}
+
+export interface RegisterForm {
+  email: string;
+  password: string;
+  privacyConsent: boolean;
+}
+
+export interface LoginForm {
+  email: string;
+  password: string;
+}
+
+/** The profile form behind the parent gate (create and edit) */
+export interface ChildProfileForm {
+  name: string;
+  avatar: string;
+  birthYear?: number;
+  birthMonth?: number;
+  language?: Language;
+}
+
+/** What a child changes on the main screen; a missing field stays as it is */
+export interface ChildSettings {
+  language?: Language;
+  answerLevel?: AnswerLevel;
+}
+
+/** Every `code` the backend can send in an error body; the UI shows its text by the code */
+export type ApiErrorCode =
+  | 'INVALID_EMAIL'
+  | 'PASSWORD_TOO_SHORT'
+  | 'PASSWORD_TOO_LONG'
+  | 'CONSENT_REQUIRED'
+  | 'EMAIL_TAKEN'
+  | 'INVALID_CREDENTIALS'
+  | 'NOT_LOGGED_IN'
+  | 'TOO_MANY_ATTEMPTS'
+  | 'WRONG_PASSWORD'
+  | 'NAME_REQUIRED'
+  | 'NAME_TOO_LONG'
+  | 'INVALID_AVATAR'
+  | 'AVATAR_TAKEN'
+  | 'INVALID_BIRTH_DATE'
+  | 'TOO_MANY_CHILDREN'
+  | 'INVALID_LANGUAGE'
+  | 'INVALID_ANSWER_LEVEL';

@@ -1,0 +1,76 @@
+.text-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.text-field__label {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.text-field__control {
+  position: relative;
+}
+
+.text-field__input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 56px;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--color-field-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 1.125rem;
+}
+
+.text-field__input--with-end {
+  padding-inline-end: 56px;
+}
+
+.text-field__input:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+/* The border gets thicker: the field is marked by more than its colour */
+.text-field__input[aria-invalid="true"] {
+  border: 2px solid var(--color-error);
+}
+
+.text-field__end {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 6px;
+  display: flex;
+  align-items: center;
+}
+
+.text-field__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.text-field__label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.text-field__aside {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Emails and passwords are written left to right even in Hebrew, but the text still starts at the right edge */
+:root[dir="rtl"] .text-field__input[dir="ltr"] {
+  text-align: right;
+}

@@ -1,0 +1,19 @@
+.child-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.child-switch__item {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.child-switch__item:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 0;
+}

@@ -1,12 +1,14 @@
 import { useEffect, useId, useRef, useState } from "react";
 
+import { useChildLanguage } from "../../app/session/useChildLanguage";
 import { CheckIcon, ChevronDownIcon } from "../../shared/icons/Icons";
 import { languageOptions, useI18n, type Language } from "../../shared/i18n";
 import "./LanguageSwitcher.css";
 
 /** Compact language menu: a pill with the current code that opens the full list. */
 export function LanguageSwitcher() {
-  const { language, setLanguage, t } = useI18n();
+  const { t } = useI18n();
+  const { language, changeLanguage, error } = useChildLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
@@ -38,7 +40,7 @@ export function LanguageSwitcher() {
   }, [isOpen]);
 
   function choose(code: Language) {
-    setLanguage(code);
+    changeLanguage(code);
     setIsOpen(false);
   }
 
@@ -57,6 +59,12 @@ export function LanguageSwitcher() {
         <span>{current.shortLabel}</span>
         <ChevronDownIcon className="language-menu__chevron" />
       </button>
+
+      {error && (
+        <p className="language-menu__error" role="alert">
+          {error}
+        </p>
+      )}
 
       {isOpen && (
         <div aria-label={t("languageSwitcher.label")} className="language-menu__list" id={menuId} role="menu">

@@ -26,8 +26,6 @@ export interface TranslationMessages {
   readonly "game.incorrect": string;
   readonly "game.notHeard": string;
   readonly "game.together": string;
-  readonly "game.again": string;
-  readonly "game.next": string;
   readonly "game.heard": string;
   readonly "game.typePlaceholder": string;
   readonly "game.send": string;
@@ -109,6 +107,103 @@ export interface TranslationMessages {
   readonly "progress.recent.minutes": string;
   readonly "progress.recent.stars": string;
   readonly "progress.empty": string;
+  readonly "errors.NOT_LOGGED_IN": string;
+  readonly "errors.INVALID_LANGUAGE": string;
+  readonly "errors.INVALID_ANSWER_LEVEL": string;
+  readonly "errors.UNKNOWN": string;
+  // Texts of the designer (docs/for-designer/AUTH_TEXTS_DRAFT.md); session.* are temporary, removed with the stubs
+  readonly "common.network": string;
+  readonly "common.retry": string;
+  readonly "common.loading": string;
+  readonly "welcome.title": string;
+  readonly "welcome.play": string;
+  readonly "welcome.starting": string;
+  readonly "welcome.register": string;
+  readonly "welcome.haveAccount": string;
+  readonly "welcome.login": string;
+  readonly "account.logout": string;
+  readonly "session.soon": string;
+  readonly "child.avatar.taken.aria": string;
+  readonly "guest.card.text": string;
+  readonly "guest.card.register": string;
+  readonly "guest.card.hide": string;
+  readonly "guest.sheet.title": string;
+  readonly "guest.sheet.body": string;
+  readonly "guest.sheet.register": string;
+  readonly "guest.sheet.continue": string;
+  readonly "account.title": string;
+  readonly "account.kids": string;
+  readonly "account.kid.meta": string;
+  readonly "account.kid.edit": string;
+  readonly "account.kids.count": string;
+  readonly "account.signin": string;
+  readonly "account.delete": string;
+  readonly "account.delete.hint": string;
+  readonly "account.delete.password": string;
+  readonly "account.deleting": string;
+  readonly "account.delete.title": string;
+  readonly "account.delete.body": string;
+  readonly "account.delete.confirm": string;
+  readonly "who.repeat": string;
+  readonly "who.add": string;
+  readonly "who.kid": string;
+  readonly "who.empty.voice": string;
+  readonly "who.empty.add": string;
+  readonly "who.empty.hint": string;
+  readonly "voice.whoPlays": string;
+  readonly "header.switch": string;
+  readonly "header.guest": string;
+  readonly "header.guest.label": string;
+  readonly "child.title.new": string;
+  readonly "child.title.edit": string;
+  readonly "child.name.label": string;
+  readonly "child.avatar.label": string;
+  readonly "child.avatar.hint": string;
+  readonly "child.birth.label": string;
+  readonly "child.birth.optional": string;
+  readonly "child.birth.month": string;
+  readonly "child.birth.year": string;
+  readonly "child.save": string;
+  readonly "child.saving": string;
+  readonly "child.delete": string;
+  readonly "child.delete.title": string;
+  readonly "child.delete.body": string;
+  readonly "child.delete.confirm": string;
+  readonly "common.cancel": string;
+  readonly "common.parents": string;
+  readonly "common.back": string;
+  readonly "auth.email.invalid": string;
+  readonly "auth.password.tooShort": string;
+  readonly "auth.password.tooLong": string;
+  readonly "auth.consent.required": string;
+  readonly "auth.email.taken": string;
+  readonly "auth.login.invalid": string;
+  readonly "auth.login.tooManyAttempts": string;
+  readonly "auth.consent.label": string;
+  readonly "auth.email.label": string;
+  readonly "auth.password.label": string;
+  readonly "auth.password.hint": string;
+  readonly "auth.password.show": string;
+  readonly "auth.password.hide": string;
+  readonly "auth.register.title": string;
+  readonly "auth.register.sub": string;
+  readonly "auth.register.submit": string;
+  readonly "auth.register.loading": string;
+  readonly "auth.login.title": string;
+  readonly "auth.login.sub": string;
+  readonly "auth.login.submit": string;
+  readonly "auth.login.loading": string;
+  readonly "auth.haveAccount": string;
+  readonly "auth.noAccount": string;
+  readonly "child.name.required": string;
+  readonly "child.name.tooLong": string;
+  readonly "child.avatar.taken": string;
+  readonly "child.birth.invalid": string;
+  readonly "child.limit": string;
+  readonly "account.password.invalid": string;
+  readonly "welcome.sub": string;
+  readonly "welcome.registerHint": string;
+  readonly "welcome.language": string;
 }
 
 export type TranslationKey = keyof TranslationMessages;
@@ -140,8 +235,6 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "game.incorrect": "ננסה שוב?",
     "game.notHeard": "לא שמעתי. ננסה שוב?",
     "game.together": "בואו נגיד יחד:",
-    "game.again": "שוב",
-    "game.next": "הלאה",
     "game.heard": "שמעתי:",
     "game.typePlaceholder": "הקלידו תשובה",
     "game.send": "שליחה",
@@ -223,6 +316,102 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "progress.recent.minutes": "{n} דק׳",
     "progress.recent.stars": "כוכבים: {n}",
     "progress.empty": "עדיין אין משחקים בתקופה הזאת",
+    "errors.NOT_LOGGED_IN": "צריך להתחבר מחדש.",
+    "errors.INVALID_LANGUAGE": "השפה הזאת אינה נתמכת.",
+    "errors.INVALID_ANSWER_LEVEL": "אין רמה כזאת. אפשר לבחור ★, ★★ או ★★★.",
+    "errors.UNKNOWN": "משהו השתבש. אפשר לנסות שוב.",
+    "common.network": "אין חיבור לאינטרנט. בדקו את החיבור ונסו שוב",
+    "common.retry": "לנסות שוב",
+    "common.loading": "טוען",
+    "welcome.title": "הקטנים לומדים לדבר יחד עם הפילון",
+    "welcome.play": "לשחק עכשיו",
+    "welcome.starting": "טוען…",
+    "welcome.register": "הרשמה",
+    "welcome.haveAccount": "כבר נרשמתם?",
+    "welcome.login": "לחצו כאן",
+    "account.logout": "יציאה",
+    "session.soon": "בקרוב",
+    "child.avatar.taken.aria": "{animal} — כבר נבחרה לילד אחר",
+    "guest.card.text": "הירשמו כדי שהכוכבים לא ילכו לאיבוד",
+    "guest.card.register": "הרשמה",
+    "guest.card.hide": "הסתרה",
+    "guest.sheet.title": "שמרו את הכוכבים",
+    "guest.sheet.body": "עכשיו משחקים בלי חשבון. הירשמו כדי שהכוכבים לא ילכו לאיבוד ולכל ילד יהיה פרופיל משלו.",
+    "guest.sheet.register": "הרשמה",
+    "guest.sheet.continue": "להמשיך בלי הרשמה",
+    "account.title": "אזור אישי",
+    "account.kids": "ילדים",
+    "account.kid.meta": "רמה {stars} · כוכבים: {n}",
+    "account.kid.edit": "עריכה",
+    "account.kids.count": "{n} מתוך 6",
+    "account.signin": "כניסה לאזור האישי",
+    "account.delete": "מחיקת החשבון",
+    "account.delete.hint": "יימחקו הפרופילים של כל הילדים, הכוכבים וההתקדמות שלהם. אי אפשר לבטל את זה.",
+    "account.delete.password": "סיסמה",
+    "account.deleting": "מוחקים…",
+    "account.delete.title": "למחוק את החשבון?",
+    "account.delete.body": "הפרופילים של כל הילדים, הכוכבים וההתקדמות שלהם יימחקו לצמיתות. הזינו סיסמה לאישור.",
+    "account.delete.confirm": "מחיקה לצמיתות",
+    "who.repeat": "להשמיע שוב",
+    "who.add": "הוספת ילד",
+    "who.kid": "{name} — {animal}",
+    "who.empty.voice": "בואו נכיר!",
+    "who.empty.add": "הוספת הילד הראשון",
+    "who.empty.hint": "קודם ייפתח אזור ההורים",
+    "voice.whoPlays": "מי משחק היום?",
+    "header.switch": "עכשיו משחק/ת {name}. החלפת שחקן",
+    "header.guest": "אורח",
+    "header.guest.label": "אורח. שמירת הכוכבים — להורים",
+    "child.title.new": "פרופיל חדש",
+    "child.title.edit": "פרופיל הילד",
+    "child.name.label": "שם או כינוי",
+    "child.avatar.label": "חיה",
+    "child.avatar.hint": "לפי החיה הילד מזהה את עצמו בלי לקרוא",
+    "child.birth.label": "חודש ושנת לידה",
+    "child.birth.optional": "לא חובה",
+    "child.birth.month": "חודש",
+    "child.birth.year": "שנה",
+    "child.save": "שמירה",
+    "child.saving": "שומרים…",
+    "child.delete": "מחיקת הפרופיל",
+    "child.delete.title": "למחוק את הפרופיל של {name}?",
+    "child.delete.body": "הכוכבים וההתקדמות יימחקו לצמיתות.",
+    "child.delete.confirm": "מחיקה",
+    "common.cancel": "ביטול",
+    "common.parents": "להורים",
+    "common.back": "חזרה",
+    "auth.email.invalid": "כתובת האימייל לא תקינה",
+    "auth.password.tooShort": "הסיסמה צריכה להכיל לפחות 8 תווים",
+    "auth.password.tooLong": "הסיסמה ארוכה מדי — נסו סיסמה קצרה יותר",
+    "auth.consent.required": "יש לסמן את ההסכמה כדי להמשיך",
+    "auth.email.taken": "האימייל הזה כבר רשום. להתחבר?",
+    "auth.login.invalid": "אימייל או סיסמה שגויים",
+    "auth.login.tooManyAttempts": "יותר מדי ניסיונות. נסו שוב בעוד 15 דקות",
+    "auth.consent.label": "אני הורה או אפוטרופוס של הילד ומאשר/ת את [מדיניות הפרטיות]",
+    "auth.email.label": "אימייל",
+    "auth.password.label": "סיסמה",
+    "auth.password.hint": "לפחות 8 תווים",
+    "auth.password.show": "הצגת הסיסמה",
+    "auth.password.hide": "הסתרת הסיסמה",
+    "auth.register.title": "הרשמה",
+    "auth.register.sub": "חשבון למבוגר — אחד לכל המשפחה",
+    "auth.register.submit": "הרשמה",
+    "auth.register.loading": "יוצרים חשבון…",
+    "auth.login.title": "כניסה",
+    "auth.login.sub": "היכנסו כדי שהילדים ימשיכו מאותו המקום",
+    "auth.login.submit": "כניסה",
+    "auth.login.loading": "נכנסים…",
+    "auth.haveAccount": "כבר נרשמתם?",
+    "auth.noAccount": "עוד לא נרשמתם?",
+    "child.name.required": "הזינו שם או כינוי",
+    "child.name.tooLong": "עד 30 תווים",
+    "child.avatar.taken": "החיה הזו כבר נבחרה לילד אחר במשפחה. בחרו חיה אחרת",
+    "child.birth.invalid": "בדקו את תאריך הלידה",
+    "child.limit": "אפשר להוסיף עד 6 ילדים במשפחה",
+    "account.password.invalid": "סיסמה שגויה",
+    "welcome.sub": "עברית, רוסית, אוקראינית · בלי פרסומות",
+    "welcome.registerHint": "הכוכבים וההתקדמות יישמרו לכל ילד",
+    "welcome.language": "שפה",
   },
   ru: {
     "app.name": "Умный слон",
@@ -250,8 +439,6 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "game.incorrect": "Попробуем ещё?",
     "game.notHeard": "Не расслышала. Попробуем ещё?",
     "game.together": "Давай скажем вместе:",
-    "game.again": "Ещё раз",
-    "game.next": "Дальше",
     "game.heard": "Я услышала:",
     "game.typePlaceholder": "Напиши ответ",
     "game.send": "Отправить",
@@ -333,6 +520,102 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "progress.recent.minutes": "{n} мин",
     "progress.recent.stars": "Звёзд: {n}",
     "progress.empty": "Пока нет игр за этот период",
+    "errors.NOT_LOGGED_IN": "Нужно войти заново.",
+    "errors.INVALID_LANGUAGE": "Этот язык не поддерживается.",
+    "errors.INVALID_ANSWER_LEVEL": "Такого уровня нет. Выберите ★, ★★ или ★★★.",
+    "errors.UNKNOWN": "Что-то пошло не так. Попробуйте ещё раз.",
+    "common.network": "Нет связи. Проверьте интернет и попробуйте ещё раз",
+    "common.retry": "Попробовать ещё раз",
+    "common.loading": "Загружаем",
+    "welcome.title": "Малыш учится говорить вместе со слонёнком",
+    "welcome.play": "Играть сейчас",
+    "welcome.starting": "Загружаем…",
+    "welcome.register": "Зарегистрироваться",
+    "welcome.haveAccount": "Уже есть аккаунт?",
+    "welcome.login": "Войти",
+    "account.logout": "Выйти",
+    "session.soon": "Скоро",
+    "child.avatar.taken.aria": "{animal} — уже выбран для другого ребёнка",
+    "guest.card.text": "Зарегистрируйтесь, чтобы звёзды не потерялись",
+    "guest.card.register": "Зарегистрироваться",
+    "guest.card.hide": "Скрыть",
+    "guest.sheet.title": "Сохраните звёзды",
+    "guest.sheet.body": "Сейчас игра идёт без аккаунта. Зарегистрируйтесь, чтобы звёзды не потерялись, а у каждого ребёнка был свой профиль.",
+    "guest.sheet.register": "Зарегистрироваться",
+    "guest.sheet.continue": "Продолжить без регистрации",
+    "account.title": "Аккаунт",
+    "account.kids": "Дети",
+    "account.kid.meta": "Уровень {stars} · звёзд: {n}",
+    "account.kid.edit": "Изменить",
+    "account.kids.count": "{n} из 6",
+    "account.signin": "Вход в аккаунт",
+    "account.delete": "Удалить аккаунт",
+    "account.delete.hint": "Удалятся профили всех детей, их звёзды и прогресс. Отменить это нельзя.",
+    "account.delete.password": "Пароль",
+    "account.deleting": "Удаляем…",
+    "account.delete.title": "Удалить аккаунт?",
+    "account.delete.body": "Профили всех детей, их звёзды и прогресс будут удалены навсегда. Введите пароль, чтобы подтвердить.",
+    "account.delete.confirm": "Удалить навсегда",
+    "who.repeat": "Повторить вопрос",
+    "who.add": "Добавить ребёнка",
+    "who.kid": "{name} — {animal}",
+    "who.empty.voice": "Давай познакомимся!",
+    "who.empty.add": "Добавить первого ребёнка",
+    "who.empty.hint": "Сначала откроется зона для родителей",
+    "voice.whoPlays": "Кто сегодня играет?",
+    "header.switch": "Сейчас играет {name}. Сменить игрока",
+    "header.guest": "Гость",
+    "header.guest.label": "Гость. Сохранить звёзды — для родителей",
+    "child.title.new": "Новый профиль",
+    "child.title.edit": "Профиль ребёнка",
+    "child.name.label": "Имя или прозвище",
+    "child.avatar.label": "Зверёк",
+    "child.avatar.hint": "По зверьку ребёнок узнаёт себя без чтения",
+    "child.birth.label": "Месяц и год рождения",
+    "child.birth.optional": "необязательно",
+    "child.birth.month": "Месяц",
+    "child.birth.year": "Год",
+    "child.save": "Сохранить",
+    "child.saving": "Сохраняем…",
+    "child.delete": "Удалить профиль",
+    "child.delete.title": "Удалить профиль «{name}»?",
+    "child.delete.body": "Звёзды и прогресс будут удалены навсегда.",
+    "child.delete.confirm": "Удалить",
+    "common.cancel": "Отмена",
+    "common.parents": "Для родителей",
+    "common.back": "Назад",
+    "auth.email.invalid": "Проверьте email — в нём есть ошибка",
+    "auth.password.tooShort": "Пароль — минимум 8 символов",
+    "auth.password.tooLong": "Пароль слишком длинный — сделайте его короче",
+    "auth.consent.required": "Отметьте согласие, чтобы продолжить",
+    "auth.email.taken": "Этот email уже зарегистрирован. Войти?",
+    "auth.login.invalid": "Неверный email или пароль",
+    "auth.login.tooManyAttempts": "Слишком много попыток. Попробуйте через 15 минут",
+    "auth.consent.label": "Я родитель или опекун ребёнка и принимаю [политику конфиденциальности]",
+    "auth.email.label": "Email",
+    "auth.password.label": "Пароль",
+    "auth.password.hint": "Минимум 8 символов",
+    "auth.password.show": "Показать пароль",
+    "auth.password.hide": "Скрыть пароль",
+    "auth.register.title": "Регистрация",
+    "auth.register.sub": "Аккаунт для взрослого — один на всю семью",
+    "auth.register.submit": "Зарегистрироваться",
+    "auth.register.loading": "Создаём аккаунт…",
+    "auth.login.title": "Вход",
+    "auth.login.sub": "Войдите, чтобы дети продолжили с того же места",
+    "auth.login.submit": "Войти",
+    "auth.login.loading": "Входим…",
+    "auth.haveAccount": "Уже есть аккаунт?",
+    "auth.noAccount": "Нет аккаунта?",
+    "child.name.required": "Введите имя или прозвище",
+    "child.name.tooLong": "Не больше 30 символов",
+    "child.avatar.taken": "Этого зверька уже выбрали для другого ребёнка — выберите другого",
+    "child.birth.invalid": "Проверьте дату рождения",
+    "child.limit": "В семье может быть до 6 детей",
+    "account.password.invalid": "Неверный пароль",
+    "welcome.sub": "Иврит, русский, украинский · Без рекламы",
+    "welcome.registerHint": "Звёзды и прогресс сохранятся для каждого ребёнка",
+    "welcome.language": "Язык",
   },
   uk: {
     "app.name": "Розумний слон",
@@ -360,8 +643,6 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "game.incorrect": "Спробуємо ще?",
     "game.notHeard": "Не почула. Спробуємо ще?",
     "game.together": "Давай скажемо разом:",
-    "game.again": "Ще раз",
-    "game.next": "Далі",
     "game.heard": "Я почула:",
     "game.typePlaceholder": "Напиши відповідь",
     "game.send": "Надіслати",
@@ -443,5 +724,101 @@ export const translations: Readonly<Record<Language, TranslationMessages>> = {
     "progress.recent.minutes": "{n} хв",
     "progress.recent.stars": "Зірок: {n}",
     "progress.empty": "Поки немає ігор за цей період",
+    "errors.NOT_LOGGED_IN": "Потрібно увійти знову.",
+    "errors.INVALID_LANGUAGE": "Ця мова не підтримується.",
+    "errors.INVALID_ANSWER_LEVEL": "Такого рівня немає. Виберіть ★, ★★ або ★★★.",
+    "errors.UNKNOWN": "Щось пішло не так. Спробуйте ще раз.",
+    "common.network": "Немає зв'язку. Перевірте інтернет і спробуйте ще раз",
+    "common.retry": "Спробувати ще раз",
+    "common.loading": "Завантажуємо",
+    "welcome.title": "Малюк вчиться говорити разом зі слоненям",
+    "welcome.play": "Грати зараз",
+    "welcome.starting": "Завантажуємо…",
+    "welcome.register": "Зареєструватися",
+    "welcome.haveAccount": "Вже є акаунт?",
+    "welcome.login": "Увійти",
+    "account.logout": "Вийти",
+    "session.soon": "Незабаром",
+    "child.avatar.taken.aria": "{animal} — вже обрано для іншої дитини",
+    "guest.card.text": "Зареєструйтеся, щоб зірки не загубилися",
+    "guest.card.register": "Зареєструватися",
+    "guest.card.hide": "Сховати",
+    "guest.sheet.title": "Збережіть зірки",
+    "guest.sheet.body": "Зараз гра йде без акаунта. Зареєструйтеся, щоб зірки не загубилися, а в кожної дитини був свій профіль.",
+    "guest.sheet.register": "Зареєструватися",
+    "guest.sheet.continue": "Продовжити без реєстрації",
+    "account.title": "Акаунт",
+    "account.kids": "Діти",
+    "account.kid.meta": "Рівень {stars} · зірок: {n}",
+    "account.kid.edit": "Змінити",
+    "account.kids.count": "{n} з 6",
+    "account.signin": "Вхід в акаунт",
+    "account.delete": "Видалити акаунт",
+    "account.delete.hint": "Буде видалено профілі всіх дітей, їхні зірки та прогрес. Скасувати це неможливо.",
+    "account.delete.password": "Пароль",
+    "account.deleting": "Видаляємо…",
+    "account.delete.title": "Видалити акаунт?",
+    "account.delete.body": "Профілі всіх дітей, їхні зірки та прогрес буде видалено назавжди. Введіть пароль, щоб підтвердити.",
+    "account.delete.confirm": "Видалити назавжди",
+    "who.repeat": "Повторити питання",
+    "who.add": "Додати дитину",
+    "who.kid": "{name} — {animal}",
+    "who.empty.voice": "Давай познайомимося!",
+    "who.empty.add": "Додати першу дитину",
+    "who.empty.hint": "Спершу відкриється зона для батьків",
+    "voice.whoPlays": "Хто сьогодні грає?",
+    "header.switch": "Зараз грає {name}. Змінити гравця",
+    "header.guest": "Гість",
+    "header.guest.label": "Гість. Зберегти зірки — для батьків",
+    "child.title.new": "Новий профіль",
+    "child.title.edit": "Профіль дитини",
+    "child.name.label": "Ім'я або прізвисько",
+    "child.avatar.label": "Звірятко",
+    "child.avatar.hint": "За звірятком дитина впізнає себе без читання",
+    "child.birth.label": "Місяць і рік народження",
+    "child.birth.optional": "необов'язково",
+    "child.birth.month": "Місяць",
+    "child.birth.year": "Рік",
+    "child.save": "Зберегти",
+    "child.saving": "Зберігаємо…",
+    "child.delete": "Видалити профіль",
+    "child.delete.title": "Видалити профіль «{name}»?",
+    "child.delete.body": "Зірки та прогрес буде видалено назавжди.",
+    "child.delete.confirm": "Видалити",
+    "common.cancel": "Скасувати",
+    "common.parents": "Для батьків",
+    "common.back": "Назад",
+    "auth.email.invalid": "Перевірте email — у ньому є помилка",
+    "auth.password.tooShort": "Пароль — щонайменше 8 символів",
+    "auth.password.tooLong": "Пароль задовгий — зробіть його коротшим",
+    "auth.consent.required": "Позначте згоду, щоб продовжити",
+    "auth.email.taken": "Цей email вже зареєстровано. Увійти?",
+    "auth.login.invalid": "Неправильний email або пароль",
+    "auth.login.tooManyAttempts": "Забагато спроб. Спробуйте через 15 хвилин",
+    "auth.consent.label": "Я батько, мати або опікун дитини і приймаю [політику конфіденційності]",
+    "auth.email.label": "Email",
+    "auth.password.label": "Пароль",
+    "auth.password.hint": "Щонайменше 8 символів",
+    "auth.password.show": "Показати пароль",
+    "auth.password.hide": "Сховати пароль",
+    "auth.register.title": "Реєстрація",
+    "auth.register.sub": "Акаунт для дорослого — один на всю родину",
+    "auth.register.submit": "Зареєструватися",
+    "auth.register.loading": "Створюємо акаунт…",
+    "auth.login.title": "Вхід",
+    "auth.login.sub": "Увійдіть, щоб діти продовжили з того самого місця",
+    "auth.login.submit": "Увійти",
+    "auth.login.loading": "Входимо…",
+    "auth.haveAccount": "Вже є акаунт?",
+    "auth.noAccount": "Немає акаунта?",
+    "child.name.required": "Введіть ім'я або прізвисько",
+    "child.name.tooLong": "Не більше 30 символів",
+    "child.avatar.taken": "Це звірятко вже обрано для іншої дитини — оберіть інше",
+    "child.birth.invalid": "Перевірте дату народження",
+    "child.limit": "У родині може бути до 6 дітей",
+    "account.password.invalid": "Неправильний пароль",
+    "welcome.sub": "Іврит, російська, українська · Без реклами",
+    "welcome.registerHint": "Зірки та прогрес збережуться для кожної дитини",
+    "welcome.language": "Мова",
   },
 };

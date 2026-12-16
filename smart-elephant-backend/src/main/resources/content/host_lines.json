@@ -6,7 +6,8 @@
     "can be voiced by Azure, so the public endpoint cannot spend the quota on arbitrary text.",
     "When a phrase changes in hostPhrases.ts, change it here too (otherwise it falls back to the browser voice).",
     "screenLines: the microphone screen (levels ★★/★★★), from frontend/src/shared/i18n/translations.ts (game.incorrect, game.notHeard, game.correctTitle + answer, game.together + answer). {answer} = the backend's own answer.",
-    "Stars screen (frontend/src/shared/i18n/translations.ts, stars.*): the host's greeting, 'soon' for a silhouette, and '{X}!' for the animal name on a sticker tap."
+    "Stars screen (frontend/src/shared/i18n/translations.ts, stars.*): the host's greeting, 'soon' for a silhouette, and '{X}!' for the animal name on a sticker tap.",
+    "\"Who is playing?\" screen (frontend voice.whoPlays and who.empty.voice in translations.ts): the question and the first-profile invitation, said once when the screen opens and by the speaker button."
   ],
   "lines": {
     "he": [
@@ -25,7 +26,9 @@
       "יש! חברים חדשים באלבום!",
       "תראו כמה חברים יש לכם!",
       "בואו נאסוף חברים לאלבום!",
-      "עוד מעט נכיר!"
+      "עוד מעט נכיר!",
+      "מי משחק היום?",
+      "בואו נכיר!"
     ],
     "ru": [
       "{X}?",
@@ -43,7 +46,9 @@
       "Ура! Новые друзья в альбоме!",
       "Смотри, сколько у тебя друзей!",
       "Давай соберём друзей в альбом!",
-      "Скоро познакомимся!"
+      "Скоро познакомимся!",
+      "Кто сегодня играет?",
+      "Давай познакомимся!"
     ],
     "uk": [
       "{X}?",
@@ -61,7 +66,9 @@
       "Ура! Нові друзі в альбомі!",
       "Дивись, скільки в тебе друзів!",
       "Збираймо друзів в альбом!",
-      "Скоро познайомимося!"
+      "Скоро познайомимося!",
+      "Хто сьогодні грає?",
+      "Давай познайомимося!"
     ]
   },
   "cardWords": {

@@ -1,0 +1,83 @@
+.guest-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(100%, 560px);
+  margin: var(--space-6) auto 0;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border-radius: 24px;
+  background: #f8e7c9;
+}
+
+.guest-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* The "For parents" badge on a white 70% plate, so it reads on the apricot card */
+.guest-card .parents-badge {
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.guest-card__hide {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-inline-end: -8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-soft);
+  cursor: pointer;
+}
+
+.guest-card__hide:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.guest-card__hide:focus-visible,
+.guest-card__button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.guest-card__hide-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.guest-card__text {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 1.1875rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.guest-card__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  align-self: flex-start;
+  min-height: 48px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  box-shadow: var(--shadow-primary);
+  color: var(--color-on-primary, #fff);
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.guest-card__arrow {
+  width: 18px;
+  height: 18px;
+}

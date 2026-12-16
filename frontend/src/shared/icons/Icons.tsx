@@ -144,3 +144,119 @@ export function AlbumIcon({ className = "" }: IconProps) {
     </svg>
   );
 }
+
+/** "No connection": Wi-Fi arcs crossed out */
+export function WifiOffIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" className={className} {...strokeProps} strokeWidth={2}>
+      <path d="M12 20h.01" />
+      <path d="M8.5 16.429a5 5 0 0 1 7 0" />
+      <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+      <path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
+      <path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
+      <path d="M22 8.82a15 15 0 0 0-11.288-3.764" />
+      <path d="m2 2 20 20" />
+    </svg>
+  );
+}
+
+/** Head and shoulders: the guest, a child without a profile yet */
+export function GuestIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" className={className} {...strokeProps} strokeWidth={2}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </svg>
+  );
+}
+
+/** "Show the password" */
+export function EyeIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" className={className} {...strokeProps} strokeWidth={2}>
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+/** "Hide the password" */
+export function EyeOffIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" className={className} {...strokeProps} strokeWidth={2}>
+      <path d="M9.9 5.2A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5.4-1.6" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+      <path d="m2 2 20 20" />
+    </svg>
+  );
+}
+
+/** A circle with an exclamation mark: a problem the person can fix */
+export function AlertCircleIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" className={className} {...strokeProps} strokeWidth={2}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v5" />
+      <path d="M12 16.5h.01" />
+    </svg>
+  );
+}
+
+/** A bin: delete */
+export function TrashIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" className={className} {...strokeProps} strokeWidth={2}>
+      <path d="M4 7h16" />
+      <path d="M9 7V4h6v3" />
+      <path d="M6 7l1 13h10l1-13" />
+      <path d="M10 11v6M14 11v6" />
+    </svg>
+  );
+}
+
+/** A plus: add */
+export function PlusIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" className={className} {...strokeProps} strokeWidth={2.4}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+/** An envelope: the email of the account */
+export function MailIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" className={className} {...strokeProps} strokeWidth={2}>
+      <rect height="14" rx="2" width="18" x="3" y="5" />
+      <path d="m3 7 9 6 9-6" />
+    </svg>
+  );
+}
+
+/** A door with an arrow: log out */
+export function LogoutIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" className={`icon--directional ${className}`} {...strokeProps} strokeWidth={2}>
+      <path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3" />
+      <path d="m16 8 4 4-4 4M20 12H9" />
+    </svg>
+  );
+}
+
+/** A small arrow towards the end of the line (it mirrors in right-to-left languages): "open this row" */
+export function ChevronEndIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" className={`icon--directional ${className}`} {...strokeProps} strokeWidth={2.6}>
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  );
+}
+
+/** A cross: close, hide */
+export function CloseIcon({ className = "" }: IconProps) {
+  return (
+    <svg aria-hidden="true" className={className} {...strokeProps} strokeWidth={2.4}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  );
+}

@@ -12,7 +12,7 @@
   --color-green-hover: #3a765e;
   --color-green-pressed: #326651;
   --color-ink: #173e3c;
-  --color-ink-muted: #82958a;
+  --color-ink-muted: #5c6f64; /* was #82958a: too pale on white (contrast), as asked by the designer */
   --color-apricot-light: #f8e7c9;
   --color-gold: #f6b94a;
   --color-border: #e9e9de;
@@ -27,6 +27,11 @@
   --color-success-bg: var(--color-sage-soft);
   --color-error: #b5654f;
   --color-error-bg: #fbe9e3;
+  --color-error-text: #a2523d;    /* error text on white and on --color-error-bg */
+  --color-field-border: #d9dccf;
+  --color-skeleton: #e4ebdc;      /* loading placeholders: still, no pulsing */
+  --color-text-soft: #3f5249;
+  --color-backdrop: rgba(23, 62, 60, 0.45);
   --color-focus: #2f6f57;
 
   /* Typography — Nunito has no Hebrew glyphs, Rubik covers he/ru/uk */
@@ -85,4 +90,22 @@
 
   /* Minimum tap target for the child */
   --tap-kid: 64px;
+
+  /* Avatars - circle colours, one per avatar */
+  --avatar-fox: #bfe3d0;
+  --avatar-wolf: #f7e08a;
+  --avatar-chipmunk: #b9dcf2;
+  --avatar-bear: #d8cbef;
+  --avatar-snail: #f5c2cf;
+  --avatar-panda: #dceba0;
+  --avatar-cockatoo: #f4b8a8;
+  --avatar-rhino: #f8d9a8;
+  --avatar-camel: #a9d8d6;
+  --avatar-monkey: #c8e3b5;
+  --avatar-hedgehog: #c9d3f5;
+  --avatar-owl: #ebc6e6;
+
+  --avatar-size-s: 48px;   /* header, current player */
+  --avatar-size-m: 88px;   /* picker in the profile form */
+  --avatar-size-l: clamp(120px, 28vw, 168px); /* "Who is playing?" */
 }

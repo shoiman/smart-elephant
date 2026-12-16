@@ -10,6 +10,7 @@ import com.smartelephant.model.dto.QuestionResponse;
 import com.smartelephant.model.entity.Animal;
 import com.smartelephant.model.entity.Child;
 import com.smartelephant.model.entity.GameSession;
+import com.smartelephant.model.enums.AnswerLevel;
 import com.smartelephant.model.enums.QuestionDifficulty;
 import com.smartelephant.repository.AnimalRepository;
 import com.smartelephant.repository.GameSessionRepository;
@@ -17,6 +18,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -46,12 +48,12 @@ public class QuestionService {
     /**
      * Generate the next question for a child
      * Considers:
-     * 1. Child's age
+     * 1. Child's age (from the optional birth month/year; may be unknown)
      * 2. Language selected in the UI (falls back to the child's profile language)
      * 3. Last 20 games for difficulty adaptation
      *
      * @param requestedLanguage language code from the client ("he", "ru", "uk"), may be null
-     * @param answerLevel       level picked by the parent: "toddler", "middle" or "older", may be null.
+     * @param answerLevel       "toddler", "middle" or "older"; null (or unknown) = the level saved in the child's profile.
      *                          The "what is special about it" question is asked only on "older".
      * @param animalName        animal of the current game (English name or id); null starts a new animal
      * @param askedTopics       topics already asked about that animal, comma-separated ("NAME,COLOR"), may be null.
@@ -62,8 +64,9 @@ public class QuestionService {
                                                  String animalName, String askedTopics) {
         GameLanguage language = GameLanguage.fromCode(
                 requestedLanguage != null && !requestedLanguage.isBlank() ? requestedLanguage : child.getLanguage());
+        Integer age = child.ageInYears(LocalDate.now());
         log.info("Generating next question for child: {} (age: {}, language: {})",
-                child.getName(), child.getAge(), language.getCode());
+                child.getId(), age, language.getCode());
 
         // Get last 20 games to determine difficulty
         List<GameSession> last20Games = gameSessionRepository.findLast20ByChildId(child.getId());
@@ -71,19 +74,20 @@ public class QuestionService {
 
         log.debug("Determined difficulty for child {}: {}", child.getId(), difficulty);
 
-        boolean allowUnique = "older".equalsIgnoreCase(answerLevel);
+        AnswerLevel level = AnswerLevel.fromCode(answerLevel).orElse(child.getAnswerLevel());
+        boolean allowUnique = level == AnswerLevel.OLDER;
         Optional<Animal> current = findCurrentAnimal(animalName);
         Set<Topic> asked = current.isPresent() ? parseTopics(askedTopics) : EnumSet.noneOf(Topic.class);
         Animal animal = current.orElseGet(this::selectRandomAnimal);
 
         // Generate question using LLM
         Optional<LocalizedQuestion> next = llmService.generateQuestion(
-                animal, difficulty, child.getAge(), language, allowUnique, asked);
+                animal, difficulty, age, language, allowUnique, asked);
         if (next.isEmpty()) {
             // Every topic of this animal has been asked: start a new animal with "Who is this?"
             animal = selectRandomAnimal();
             asked = EnumSet.noneOf(Topic.class);
-            next = llmService.generateQuestion(animal, difficulty, child.getAge(), language, allowUnique, asked);
+            next = llmService.generateQuestion(animal, difficulty, age, language, allowUnique, asked);
         }
         LocalizedQuestion question = next.orElseThrow(
                 () -> new IllegalStateException("No question for animal " + current.map(Animal::getName).orElse("?")));

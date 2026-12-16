@@ -4,6 +4,7 @@ import com.smartelephant.model.dto.GameStartRequest;
 import com.smartelephant.model.dto.GameSessionResponse;
 import com.smartelephant.model.dto.AnswerRequest;
 import com.smartelephant.model.dto.AnswerResponse;
+import com.smartelephant.security.ChildAccess;
 import com.smartelephant.service.GameService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,7 +13,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 /**
- * REST API Controller for game management
+ * REST API Controller for game management.
+ * Only for the parent's own children or the session's guest (404 otherwise).
+ * Errors are turned into JSON by GlobalExceptionHandler.
  */
 @RestController
 @RequestMapping("/games")
@@ -21,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 public class GameController {
 
     private final GameService gameService;
+    private final ChildAccess childAccess;
 
     /**
      * Start a new game
@@ -29,37 +33,9 @@ public class GameController {
     @PostMapping("/start")
     public ResponseEntity<GameSessionResponse> startGame(@RequestBody GameStartRequest request) {
         log.info("POST /games/start - childId: {}, numQuestions: {}", request.getChildId(), request.getNumQuestions());
-
-        try {
-            GameSessionResponse response = gameService.startGame(
-                    request.getChildId(),
-                    request.getNumQuestions()
-            );
-            return ResponseEntity.status(HttpStatus.CREATED).body(response);
-        } catch (Exception e) {
-            log.error("Error starting game", e);
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
-    }
-
-    /**
-     * Get game session details
-     * GET /api/games/{sessionId}
-     */
-    @GetMapping("/{sessionId}")
-    public ResponseEntity<?> getGameSession(@PathVariable Long sessionId) {
-        log.info("GET /games/{} - getting session details", sessionId);
-
-        try {
-            // For Phase 1, return basic info
-            return ResponseEntity.ok().body(new Object() {
-                public final Long sessionId_val = sessionId;
-                public final String status = "active";
-            });
-        } catch (Exception e) {
-            log.error("Error getting game session", e);
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-        }
+        childAccess.requireChild(request.getChildId());
+        GameSessionResponse response = gameService.startGame(request.getChildId(), request.getNumQuestions());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     /**
@@ -69,14 +45,8 @@ public class GameController {
     @PostMapping("/answer")
     public ResponseEntity<AnswerResponse> submitAnswer(@RequestBody AnswerRequest request) {
         log.info("POST /games/answer - sessionId: {}, animalId: {}", request.getGameSessionId(), request.getAnimalId());
-
-        try {
-            AnswerResponse response = gameService.submitAnswer(request);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            log.error("Error submitting answer", e);
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
+        childAccess.requireGameSession(request.getGameSessionId());
+        return ResponseEntity.ok(gameService.submitAnswer(request));
     }
 
     /**
@@ -86,13 +56,7 @@ public class GameController {
     @PostMapping("/{sessionId}/end")
     public ResponseEntity<GameSessionResponse> endGame(@PathVariable Long sessionId) {
         log.info("POST /games/{}/end - ending session", sessionId);
-
-        try {
-            GameSessionResponse response = gameService.endGame(sessionId);
-            return ResponseEntity.ok(response);
-        } catch (Exception e) {
-            log.error("Error ending game", e);
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-        }
+        childAccess.requireGameSession(sessionId);
+        return ResponseEntity.ok(gameService.endGame(sessionId));
     }
 }

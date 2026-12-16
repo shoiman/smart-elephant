@@ -45,7 +45,7 @@ public class LLMService {
     public Optional<LocalizedQuestion> generateQuestion(
             Animal animal,
             QuestionDifficulty difficulty,
-            Integer childAge,
+            Integer childAge, // null when the parent did not give a birth date
             GameLanguage language,
             boolean allowUnique,
             Set<Topic> askedTopics) {
@@ -97,7 +97,9 @@ public class LLMService {
 
         StringBuilder prompt = new StringBuilder();
         prompt.append("Generate a question for a child about the animal: ").append(animal.getName()).append("\n");
-        prompt.append("Child age: ").append(childAge).append("\n");
+        if (childAge != null) {
+            prompt.append("Child age: ").append(childAge).append("\n");
+        }
         prompt.append("Language (ISO 639-1): ").append(language.getCode()).append("\n");
         prompt.append("Write the question only in this language.\n");
         prompt.append("Difficulty level: ").append(difficulty.getValue()).append("\n");
@@ -151,8 +153,6 @@ public class LLMService {
         }
 
         String lowerAnswer = answer.toLowerCase();
-        String animalName = animal.getName().toLowerCase();
-        String habitat = animal.getHabitat().toLowerCase();
 
         // Very basic check - can be improved
         return !lowerAnswer.equals("i don't know") && !lowerAnswer.equals("no idea");

@@ -39,20 +39,39 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: false
 
+  # Login sessions in Postgres; 90 days without activity -> logged out
+  session:
+    timeout: 90d
+    jdbc:
+      initialize-schema: never   # tables come from Flyway V7
+
+  autoconfigure:
+    # No default in-memory user with a generated password: parents log in through /auth/login
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+
 logging:
   level:
     root: INFO
     com.smartelephant: DEBUG
     org.springframework.web: DEBUG
     org.hibernate.SQL: DEBUG
-    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+    # No BasicBinder TRACE: it would log SQL parameter values (emails, children's names)
 
 server:
   port: 8080
   servlet:
     context-path: /api
+    session:
+      cookie:
+        http-only: true          # JavaScript cannot read the session cookie
+        same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}   # true in production (HTTPS only)
+        max-age: 90d
 
 app:
+  # Version of the privacy policy the parent agrees to at registration (stored with the consent)
+  privacy-policy-version: "2026-11"
+
   claude:
     api-key: ${CLAUDE_API_KEY:your-api-key-here}
     model: claude-3-5-sonnet-20241022

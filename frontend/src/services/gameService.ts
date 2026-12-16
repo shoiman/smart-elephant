@@ -1,6 +1,6 @@
 /**
  * Game Service
- * API calls for game management (start, end, get status)
+ * API calls for game management (start, end)
  */
 
 import { httpClient } from './http-client';
@@ -8,7 +8,6 @@ import { ENDPOINTS } from './api-config';
 import type {
   GameStartRequest,
   GameStartResponse,
-  GameSessionResponse,
   GameEndResponse,
 } from './api-types';
 
@@ -20,15 +19,6 @@ export class GameService {
    */
   static async startGame(request: GameStartRequest): Promise<GameStartResponse> {
     return httpClient.post<GameStartResponse>(ENDPOINTS.games.start, request);
-  }
-
-  /**
-   * Get current game session status
-   *
-   * GET /games/{sessionId}
-   */
-  static async getGameSession(sessionId: number): Promise<GameSessionResponse> {
-    return httpClient.get<GameSessionResponse>(ENDPOINTS.games.get(sessionId));
   }
 
   /**

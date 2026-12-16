@@ -4,6 +4,7 @@ import { ProgressDots } from "../../components/ProgressDots/ProgressDots";
 import { ArrowBackIcon } from "../../shared/icons/Icons";
 import { formatMessage, useI18n } from "../../shared/i18n";
 import { usePageHeaderState } from "../../shared/layout/PageHeaderContext";
+import { CurrentPlayer } from "./CurrentPlayer";
 import { LanguageSwitcher } from "../LanguageSwitcher/LanguageSwitcher";
 import "./Header.css";
 
@@ -12,7 +13,8 @@ export function Header() {
   const { config } = usePageHeaderState();
   const location = useLocation();
   const navigate = useNavigate();
-  const isHome = location.pathname === "/";
+  // The welcome screen is the start screen of a visitor without an account: brand instead of a back button
+  const isHome = location.pathname === "/" || location.pathname === "/welcome";
 
   function goBack() {
     // Fall back to home when the page was opened directly (no history entry)
@@ -53,7 +55,9 @@ export function Header() {
         </div>
 
         <div className="app-header__side app-header__side--end">
-          <LanguageSwitcher />
+          {/* The welcome screen shows the three languages itself */}
+          {location.pathname !== "/welcome" && <LanguageSwitcher />}
+          <CurrentPlayer />
         </div>
       </div>
     </header>
