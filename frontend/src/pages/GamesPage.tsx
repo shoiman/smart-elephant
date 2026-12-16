@@ -14,13 +14,14 @@
  *
  * The child answers by voice (Web Speech API); a text field is the fallback
  * when the browser has no speech recognition.
+ * There is no result screen and no buttons (the child cannot read): the host reacts by voice and
+ * the game goes on by itself — see the effect on `phase`.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 
 import Host from "../components/Host/Host";
 import RewardStar from "../components/RewardStar/RewardStar";
-import SpeechBubble from "../components/SpeechBubble/SpeechBubble";
 import { findAnimalByName } from "../data/animals/lookup";
 import { useSpeechRecognition, type RecognitionError } from "../hooks/useSpeechRecognition";
 import {
@@ -34,6 +35,7 @@ import {
 } from "../modules/answer-options";
 import type { GameEndResponse, Question } from "../services/api-types";
 import { playAudio, speakText } from "../services/audioService";
+import { sayLine, stopHostVoice } from "../modules/answer-options/flow/hostVoice";
 import GameService from "../services/gameService";
 import QuestionService from "../services/questionService";
 import { AlbumIcon, ArrowForwardIcon, MicIcon, RefreshIcon, SendIcon, SpeakerIcon } from "../shared/icons/Icons";
@@ -217,22 +219,38 @@ export function GamesPage() {
 
   // The host's feedback aloud: praise, encouragement after a miss, or the answer said together.
   // Azure audio comes with the question (feedbackAudio, keyed by the exact text); the browser voice is
-  // only a fallback (Chrome has no Hebrew voice)
+  // only a fallback (Chrome has no Hebrew voice).
+  // The child cannot read, so there are no buttons: when the line has ended the game goes on by itself —
+  // next question after praise / "together", the same question again after a first miss.
   useEffect(() => {
+    if (phase !== "correct" && phase !== "incorrect" && phase !== "together") return undefined;
     const voiced = question?.feedbackAudio ?? {};
-    const say = (text: string, fallbackUrl?: string | null) => {
-      const speak = () => speakText(text, language);
-      const url = voiced[text] ?? fallbackUrl;
-      if (url) playAudio(url, speak);
-      else speak();
-    };
-    if (phase === "correct" && correctAnswer) {
-      say(`${t("game.correctTitle")} ${correctAnswer}`, question?.answerAudioUrl);
-    } else if (phase === "together" && togetherAnswer) {
-      say(`${t("game.together")} ${togetherAnswer}`, question?.answerAudioUrl);
-    } else if (phase === "incorrect" && feedback) {
-      say(feedback);
+    let isStale = false;
+
+    async function reactAndGoOn() {
+      let text = "";
+      let fallbackUrl: string | null | undefined;
+      if (phase === "correct" && correctAnswer) {
+        text = `${t("game.correctTitle")} ${correctAnswer}`;
+        fallbackUrl = question?.answerAudioUrl;
+      } else if (phase === "together" && togetherAnswer) {
+        text = `${t("game.together")} ${togetherAnswer}`;
+        fallbackUrl = question?.answerAudioUrl;
+      } else if (phase === "incorrect" && feedback) {
+        text = feedback;
+      }
+      // Without a line there is nothing to wait for, but the game must still go on
+      if (text) await sayLine({ text, audioUrl: voiced[text] ?? fallbackUrl }, language);
+      if (isStale) return;
+      if (phase === "incorrect") tryAgain();
+      else void goNext();
     }
+
+    void reactAndGoOn();
+    return () => {
+      isStale = true;
+      stopHostVoice();
+    };
     // Only react to phase changes, not to re-renders
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
@@ -460,139 +478,98 @@ export function GamesPage() {
     );
   }
 
-  const isResult = phase === "correct" || phase === "incorrect" || phase === "together";
+  // The question screen stays while the host reacts to the answer; the game goes on by itself afterwards
+  const isBusy = phase === "checking" || phase === "correct" || phase === "incorrect" || phase === "together";
 
   return (
     <section
       aria-label={question.questionText}
-      className={`game game--${phase}${showChoices && !isResult ? " game--with-options" : ""}`}
+      className={`game game--${phase}${showChoices ? " game--with-options" : ""}`}
       onPointerDown={handleScreenTouch}
       ref={sectionRef}
     >
-      <div className={`game__stage${isResult ? " game__stage--result" : ""}`}>
-        {phase === "correct" && (
-          <>
-            <SpeechBubble className="game__bubble game__bubble--success" tail="bottom">
-              {t("game.correctTitle")}
-              {correctAnswer && <span className="game__bubble-line">{correctAnswer}</span>}
-            </SpeechBubble>
-            <RewardStar className="game__stars" size="md" />
-          </>
-        )}
-        {phase === "incorrect" && (
-          <SpeechBubble className="game__bubble game__bubble--soft" tail="bottom">
-            {feedback}
-          </SpeechBubble>
-        )}
-        {phase === "together" && (
-          <SpeechBubble className="game__bubble game__bubble--soft" tail="bottom">
-            {t("game.together")}
-            {togetherAnswer && <span className="game__bubble-line game__bubble-line--answer">{togetherAnswer}</span>}
-          </SpeechBubble>
-        )}
-
+      <div className="game__stage">
         {animal ? (
           <img alt={localizedName || question.animalName} className="game__animal" draggable={false} src={animal.image} />
         ) : (
           <p className="game__no-image">{t("game.unknownAnimal")}</p>
         )}
 
-        {isResult && <Host className="game__peek" pose={phase === "correct" ? "happy" : "greeting"} />}
-
-        <button aria-label={t("game.listen")} className="game__speaker" onClick={replayQuestion} type="button">
+        <button aria-label={t("game.listen")} className="game__speaker" disabled={isBusy} onClick={replayQuestion} type="button">
           <SpeakerIcon className="game__speaker-icon" />
         </button>
       </div>
 
-      {isResult ? (
-        <div className="game__actions">
-          {phase !== "together" && (
-            <button className={`btn btn--lg ${phase === "correct" ? "btn--secondary" : "btn--primary"}`} onClick={tryAgain} type="button">
-              <RefreshIcon className="btn__icon" />
-              {t("game.again")}
-            </button>
-          )}
-          <button
-            className={`btn btn--lg ${phase === "incorrect" ? "btn--secondary" : "btn--primary"}`}
-            onClick={() => void goNext()}
-            type="button"
-          >
-            {t("game.next")}
-            <ArrowForwardIcon className="btn__icon" />
-          </button>
-        </div>
-      ) : (
-        <>
-          <div className="host-bar">
-            <Host className="host-bar__avatar" variant="avatar" />
-            <p className="host-bar__text" dir="auto">
-              {question.questionText}
-            </p>
-          </div>
+      <div className="host-bar">
+        <Host className="host-bar__avatar" variant="avatar" />
+        <p className="host-bar__text" dir="auto">
+          {question.questionText}
+        </p>
+      </div>
 
-          {showChoices && (
-            <AnswerOptions
-              choices={choices}
-              disabled={phase === "checking"}
-              onSelect={level === "toddler" ? (_choice, label) => handleChoiceSelect(label) : undefined}
-            />
-          )}
-
-          <div className="voice">
-            {speech.isSupported ? (
-              <>
-                <div
-                  className={`voice__control${speech.isListening ? " voice__control--listening" : ""}${isWaitingForVoice ? " voice__control--waiting" : ""}`}
-                >
-                  <span aria-hidden="true" className="voice__wave">
-                    <i /><i /><i /><i />
-                  </span>
-                  <button
-                    aria-label={speech.isListening ? t("game.listening") : t("game.micStart")}
-                    aria-pressed={speech.isListening}
-                    className="voice__mic"
-                    disabled={phase === "checking"}
-                    onClick={handleMicClick}
-                    ref={micRef}
-                    type="button"
-                  >
-                    <MicIcon className="voice__mic-icon" />
-                  </button>
-                  <span aria-hidden="true" className="voice__wave">
-                    <i /><i /><i /><i />
-                  </span>
-                </div>
-                <p aria-live="polite" className="voice__status">
-                  {phase === "checking"
-                    ? `${t("game.checking")}${heardAnswer ? ` ${t("game.heard")} «${heardAnswer}»` : ""}`
-                    : speech.isListening
-                      ? t("game.listening")
-                      : feedback || t("game.micStart")}
-                </p>
-              </>
-            ) : (
-              <form className="voice__form" onSubmit={handleTypedSubmit}>
-                <p className="voice__status">{t("game.noSpeech")}</p>
-                <div className="voice__row">
-                  <input
-                    aria-label={t("game.typePlaceholder")}
-                    className="voice__input"
-                    dir="auto"
-                    disabled={phase === "checking"}
-                    onChange={(event) => setTypedAnswer(event.target.value)}
-                    placeholder={t("game.typePlaceholder")}
-                    value={typedAnswer}
-                  />
-                  <button aria-label={t("game.send")} className="voice__send" disabled={phase === "checking" || !typedAnswer.trim()} type="submit">
-                    <SendIcon className="voice__send-icon" />
-                  </button>
-                </div>
-                {phase === "checking" && <p aria-live="polite" className="voice__status">{t("game.checking")}</p>}
-              </form>
-            )}
-          </div>
-        </>
+      {showChoices && (
+        <AnswerOptions
+          choices={choices}
+          disabled={isBusy}
+          onSelect={level === "toddler" ? (_choice, label) => handleChoiceSelect(label) : undefined}
+        />
       )}
+
+      <div className="voice">
+        {speech.isSupported ? (
+          <>
+            <div
+              className={`voice__control${speech.isListening ? " voice__control--listening" : ""}${isWaitingForVoice ? " voice__control--waiting" : ""}`}
+            >
+              <span aria-hidden="true" className="voice__wave">
+                <i /><i /><i /><i />
+              </span>
+              <button
+                aria-label={speech.isListening ? t("game.listening") : t("game.micStart")}
+                aria-pressed={speech.isListening}
+                className="voice__mic"
+                disabled={isBusy}
+                onClick={handleMicClick}
+                ref={micRef}
+                type="button"
+              >
+                <MicIcon className="voice__mic-icon" />
+              </button>
+              <span aria-hidden="true" className="voice__wave">
+                <i /><i /><i /><i />
+              </span>
+            </div>
+            <p aria-live="polite" className="voice__status">
+              {phase === "checking"
+                ? `${t("game.checking")}${heardAnswer ? ` ${t("game.heard")} «${heardAnswer}»` : ""}`
+                : speech.isListening
+                  ? t("game.listening")
+                  : isBusy
+                    ? t("game.micStart")
+                    : feedback || t("game.micStart")}
+            </p>
+          </>
+        ) : (
+          <form className="voice__form" onSubmit={handleTypedSubmit}>
+            <p className="voice__status">{t("game.noSpeech")}</p>
+            <div className="voice__row">
+              <input
+                aria-label={t("game.typePlaceholder")}
+                className="voice__input"
+                dir="auto"
+                disabled={isBusy}
+                onChange={(event) => setTypedAnswer(event.target.value)}
+                placeholder={t("game.typePlaceholder")}
+                value={typedAnswer}
+              />
+              <button aria-label={t("game.send")} className="voice__send" disabled={isBusy || !typedAnswer.trim()} type="submit">
+                <SendIcon className="voice__send-icon" />
+              </button>
+            </div>
+            {phase === "checking" && <p aria-live="polite" className="voice__status">{t("game.checking")}</p>}
+          </form>
+        )}
+      </div>
 
       <HandHintIcon ref={handRef} />
     </section>
